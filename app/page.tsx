@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { BrandFonts, Intro } from "@/components/brand/design-system";
 import Hero from "@/components/sections/Hero";
 import Facts from "@/components/sections/Facts";
+import Stats from "@/components/sections/Stats";
 import Services from "@/components/sections/Services";
 import Network from "@/components/sections/Network";
 import Footer from "@/components/sections/Footer";
@@ -17,6 +18,7 @@ export default function Page() {
     <BrandFonts /><Intro />
     <Hero />
     <Facts />
+    <Stats />
     <Network />
     <Services />
     <Routes />

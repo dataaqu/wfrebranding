@@ -1,0 +1,79 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { animate, useReducedMotion } from "motion/react";
+import { WMark, chamfer } from "@/components/brand/design-system";
+
+/* Key figures under the team section: a brand-purple panel with the brand cut corner, three counters.
+   When a figure scrolls into view its number counts up from 0 on its own (side by side, a touch later
+   each). The server renders the final values and screen readers get them as text, so without JS, for
+   search engines and with reduced motion the real numbers are there.
+   Figures are placeholders until WEFORWARD confirms the real ones. */
+
+const STATS = [
+  { value: 100000, label: "Tonnes of cargo moved" },
+  { value: 12000, label: "Shipments delivered" },
+  { value: 40, label: "Countries in our network" },
+];
+const fmt = (n: number) => Math.round(n).toLocaleString("en-US").replace(/,/g, " "); // 100 000
+
+const Plus = () => <span className="ml-1 align-top text-[0.5em] leading-none text-volt-500">+</span>;
+
+function Stat({ s, i }: { s: (typeof STATS)[number]; i: number }) {
+  const reduce = useReducedMotion();
+  const ref = useRef<HTMLLIElement>(null), num = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    const li = ref.current!, el = num.current!;
+    // already on screen when the page loads (or reduced motion): keep the final number, no count
+    if (reduce || li.getBoundingClientRect().top < innerHeight) return;
+    el.textContent = "0";
+    let run: ReturnType<typeof animate> | undefined;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      run = animate(0, s.value, { duration: 2, delay: i * 0.15, ease: [0.16, 1, 0.3, 1], onUpdate: (v) => (el.textContent = fmt(v)) });
+    }, { threshold: 0.6 });
+    io.observe(li);
+    return () => { io.disconnect(); run?.stop(); el.textContent = fmt(s.value); };
+  }, [reduce, s.value, i]);
+
+  return (
+    <li ref={ref} className="flex flex-col justify-between gap-5 px-6 py-6 md:gap-8 md:px-8 md:py-12 lg:px-10">
+      <p className="wf-sub flex items-center gap-2.5 text-[11px] font-bold tracking-[0.12em] text-white/80">
+        <span aria-hidden="true" className="h-1.5 w-1.5 bg-volt-500" />
+        {s.label}
+      </p>
+      <p className="whitespace-nowrap">
+        <span className="sr-only">{fmt(s.value)}+</span>
+        {/* the final value, invisible, reserves the width so the count never shifts the layout */}
+        <span aria-hidden="true" className="wf-head grid text-[2.75rem] leading-none tracking-[-0.02em] text-white md:text-4xl lg:text-5xl xl:text-6xl">
+          <span className="invisible col-start-1 row-start-1">{fmt(s.value)}<Plus /></span>
+          <span className="col-start-1 row-start-1"><span ref={num}>{fmt(s.value)}</span><Plus /></span>
+        </span>
+      </p>
+    </li>
+  );
+}
+
+export default function Stats() {
+  return (
+    <section aria-labelledby="stats-title" className="bg-white pb-16 md:pb-24">
+      <div className="mx-auto max-w-[1600px] px-6 md:px-10 lg:px-16">
+        <div className="relative overflow-hidden bg-brand-500" style={chamfer(40, "tr")}>
+          {/* brand W, oversized and barely there, gives the panel depth without competing with the numbers */}
+          <WMark color="#463dc1" className="pointer-events-none absolute -bottom-20 -right-6 h-80 w-auto opacity-60" />
+          <div className="relative grid md:grid-cols-3">
+            <div className="flex flex-col gap-3 px-6 pb-4 pt-8 md:col-span-3 md:flex-row md:items-end md:justify-between md:px-8 md:pb-0 md:pt-12 lg:px-10">
+              <h2 id="stats-title" className="wf-head text-2xl leading-[1.1] text-white lg:text-[1.75rem]">Why us?</h2>
+              <p className="max-w-[34ch] text-[15px] leading-6 text-white/75 md:text-right">Because this is what we have already delivered.</p>
+            </div>
+            <ul className="contents">
+              {STATS.map((s, i) => <Stat key={s.label} s={s} i={i} />)}
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

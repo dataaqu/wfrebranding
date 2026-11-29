@@ -2,19 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useReducedMotion } from "motion/react";
 import { animate, createAnimatable, cubicBezier, utils } from "animejs";
-import { Button, IconArrow, LogoHorizontal } from "@/components/brand/design-system";
+import { Button, IconArrow, LogoHorizontal, chamfer } from "@/components/brand/design-system";
 
 // Main navigation; `children` open in a dropdown under their parent (hover or keyboard focus).
 type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 export const NAV: NavItem[] = [
-  { label: "About us", href: "/about", children: [{ label: "Career", href: "/career" }] },
+  { label: "Company", href: "/about", children: [
+    { label: "About us", href: "/about" },
+    { label: "Contact", href: "/contact" },
+    { label: "Career", href: "/career" },
+  ] },
   { label: "Services", href: "/services" },
   { label: "Track your cargo", href: "/track" },
   { label: "Blog", href: "/blog" },
   { label: "FAQ", href: "/contact#faq" }, // section of the contact page, not its own page
-  { label: "Contact", href: "/contact" },
 ];
 /** A link to a section of the page we are already on (e.g. FAQ while on /contact#faq): the router sees no
  *  change and would not move, so scroll to the section ourselves. */
@@ -35,6 +39,7 @@ const SHADOW = { textShadow: "0 1px 10px rgba(4,4,43,0.45)" };
  *  centre of the hovered item with a slight overshoot and fades out where it is when the pointer leaves. */
 export default function Header({ solid: alwaysSolid = false }: { solid?: boolean }) {
   const reduce = useReducedMotion();
+  const pathname = usePathname();
   const [lang, setLang] = useState("EN");
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -108,16 +113,26 @@ export default function Header({ solid: alwaysSolid = false }: { solid?: boolean
                 </Link>
                 {/* pt bridges the gap so the pointer can travel from the label into the panel; the panel stays
                     focusable while hidden, so Tab from the label reaches its items and opens it */}
-                <div className="pointer-events-none absolute left-1/2 top-full -translate-x-1/2 pt-5 opacity-0 transition-[opacity,transform] duration-150 ease-out [transform:translate(-50%,-4px)] group-hover/dd:pointer-events-auto group-hover/dd:opacity-100 group-hover/dd:[transform:translate(-50%,0)] group-focus-within/dd:pointer-events-auto group-focus-within/dd:opacity-100 group-focus-within/dd:[transform:translate(-50%,0)]">
-                  <ul className="min-w-[200px] bg-ink-950 p-2 shadow-[0_18px_40px_-12px_rgba(4,4,43,0.55)] ring-1 ring-white/10" style={{ textShadow: "none" }}>
-                    {children.map((c) => (
-                      <li key={c.href}>
-                        <Link href={c.href} className="wf-sub flex items-center justify-between gap-4 px-3 py-2.5 text-[13px] font-bold text-white/80 transition-colors hover:bg-white/5 hover:text-volt-500 focus-visible:bg-white/5 focus-visible:text-volt-500 focus-visible:outline-none">
-                          {c.label}
-                          <IconArrow />
-                        </Link>
-                      </li>
-                    ))}
+                <div className="pointer-events-none absolute left-1/2 top-full -translate-x-1/2 pt-5 opacity-0 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] [filter:drop-shadow(0_20px_36px_rgba(4,4,43,0.45))] [transform:translate(-50%,-8px)] group-hover/dd:pointer-events-auto group-hover/dd:opacity-100 group-hover/dd:[transform:translate(-50%,0)] group-focus-within/dd:pointer-events-auto group-focus-within/dd:opacity-100 group-focus-within/dd:[transform:translate(-50%,0)]">
+                  {/* navy panel with the brand cut corner and a lime hairline on top; a lime square slides in
+                      on hover and marks the page you are on */}
+                  <ul className="relative w-[220px] bg-ink-950 p-2" style={{ textShadow: "none", ...chamfer(16, "tr") }}>
+                    <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-volt-500/70" />
+                    {children.map((c, i) => {
+                      const here = pathname === c.href;
+                      return (
+                        <li key={c.href} className="opacity-0 transition-[opacity,transform] duration-300 ease-out [transform:translateY(-4px)] group-hover/dd:opacity-100 group-hover/dd:[transform:none] group-focus-within/dd:opacity-100 group-focus-within/dd:[transform:none]"
+                          style={{ transitionDelay: `${60 + i * 45}ms` }}>
+                          <Link href={c.href} aria-current={here ? "page" : undefined}
+                            className="group/item flex px-4 py-3 transition-colors hover:bg-white/[0.04] focus-visible:bg-white/[0.04] focus-visible:outline-none">
+                            <span className={`wf-sub flex items-center text-[13px] font-bold transition-colors group-hover/item:text-volt-500 group-focus-visible/item:text-volt-500 ${here ? "text-volt-500" : "text-white"}`}>
+                              <span aria-hidden="true" className={`h-1.5 bg-volt-500 transition-[width,margin] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/item:mr-2.5 group-hover/item:w-1.5 group-focus-visible/item:mr-2.5 group-focus-visible/item:w-1.5 ${here ? "mr-2.5 w-1.5" : "mr-0 w-0"}`} />
+                              {c.label}
+                            </span>
+                          </Link>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               </div>

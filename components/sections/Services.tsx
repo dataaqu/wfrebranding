@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { Reveal, WMark } from "@/components/brand/design-system";
+import { Button, IconArrow, Reveal, WMark } from "@/components/brand/design-system";
 
 // Services and copy as on weforward.ge. `media` = clip in /assets/services (sources: videos/services, 1-6 in this order).
 // Shared with the /services grid.
@@ -132,6 +132,7 @@ export default function Services() {
               );
             })}
           </ul>
+          <div className="mt-10"><Button id="services-all" href="/services" variant="purple">All services <IconArrow /></Button></div>
         </div>
         <div className="relative order-first aspect-square w-full overflow-hidden bg-[#0b0b1f] lg:order-2">{/* square like the clips: nothing cropped */}
           {SERVICES.map((sv, i) => {

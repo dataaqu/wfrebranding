@@ -20,10 +20,12 @@ const ICONS: Record<string, React.ReactNode> = {
   "/blog": <IconNews className={ICON} />,
   "/contact": <IconMail className={ICON} />,
 };
-// Home, then the header nav in its order (top level only), without FAQ
+// a page's name as the header shows it, preferring the dropdown entry (so /about reads "About us", not "Company")
+const label = (href: string) => NAV.flatMap((n) => [...(n.children ?? []), n]).find((n) => n.href === href)?.label ?? href;
 const LINKS = [
   { title: "Home", href: "/", icon: <IconHome className={ICON} /> },
-  ...NAV.filter(({ href }) => ICONS[href]).map(({ label, href }) => ({ title: label, href, icon: ICONS[href] })),
+  // every page in the header (top level and dropdowns), in dock order: About us, Services, Track, Blog, Contact
+  ...["/about", "/services", "/track", "/blog", "/contact"].map((href) => ({ title: label(href), href, icon: ICONS[href] })),
 ];
 
 export default function HomeDock() {
