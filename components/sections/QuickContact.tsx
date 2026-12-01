@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useReducedMotion } from "motion/react";
 import { animate, createTimeline, stagger, utils, type Timeline } from "animejs";
 import { useIntroDone } from "@/lib/intro";
@@ -25,6 +26,7 @@ const SHADOW = "drop-shadow(0 24px 48px rgba(4,4,43,0.28))";
 type Sent = { name: string; phone: string } | null;
 
 export default function QuickContact() {
+  const pathname = usePathname();
   const reduce = !!useReducedMotion();
   const introDone = useIntroDone();
   const [ready, setReady] = useState(false); // shown once the home loader has finished (or right away elsewhere)
@@ -111,6 +113,7 @@ export default function QuickContact() {
   const FIELD = "w-full bg-[#f6f5fc] px-3.5 text-[14px] text-[#04042b] outline-none ring-1 ring-inset ring-[#e9e7f7] transition-[box-shadow,background-color] duration-150 placeholder:text-[#8a89a3] focus:bg-white focus:ring-2 focus:ring-brand-500";
   const LABEL = "mb-1.5 block text-[12px] font-medium text-[#4b4b66]";
 
+  if (pathname === "/soon") return null; // the form has no backend yet; the holding page leaves it out
   return (
     <>
       {/* panel: sits just above the launcher; hidden (and clipped down to the button's corner) while closed */}
