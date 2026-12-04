@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import Link from "next/link";
 import Header from "./Header";
 import { useIntroDone } from "@/lib/intro";
 import { LogoHorizontal, WMark, chamfer, IconPlane, IconShip, IconTrain, IconTruck, IconDoc, IconContainer, IconShield, IconClock } from "@/components/brand/design-system";
@@ -304,9 +303,6 @@ export default function Hero() {
             <button ref={tmsTrigger} type="button" data-anim="window-reopen" aria-haspopup="dialog" onClick={() => setTmsOpen(true)} className={HERO_CTA}>
               Open TMS
             </button>
-            <Link href="/track" data-anim="hero-track" className={HERO_CTA}>
-              Track your cargo
-            </Link>
           </div>
         </motion.div>
       </section>
