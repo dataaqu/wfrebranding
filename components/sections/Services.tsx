@@ -7,12 +7,12 @@ import { Button, IconArrow, Reveal, WMark } from "@/components/brand/design-syst
 // Services and copy as on weforward.ge. `media` = clip in /assets/services (sources: videos/services, 1-6 in this order).
 // Shared with the /services grid.
 export const SERVICES = [
-  { title: "Road freight", text: "Flexible trucking services for door-to-door delivery across regional networks.", media: "road" },
-  { title: "Sea freight", text: "Cost-effective ocean shipping solutions for your cargo worldwide with reliable transit times.", media: "sea" },
-  { title: "Air freight", text: "Fast and secure air cargo services for time-sensitive shipments across the globe.", media: "air" },
-  { title: "Rail freight", text: "Eco-friendly rail transport solutions connecting major trade routes efficiently.", media: "rail" },
-  { title: "Warehousing", text: "Modern storage facilities with inventory management and distribution services.", media: "warehouse" },
-  { title: "Customs brokerage", text: "Expert customs clearance and trade compliance services to expedite your shipments.", media: "customs" },
+  { title: "Road freight", text: "Move full or partial loads across regional and international road networks.", media: "road" },
+  { title: "Sea freight", text: "Ship full containers or smaller consolidated loads through established ocean routes.", media: "sea" },
+  { title: "Air freight", text: "For time-sensitive, high-value or urgent cargo, air freight can help reduce time in transit.", media: "air" },
+  { title: "Rail freight", text: "Rail can offer a practical balance of transit time and cost on selected trade routes.", media: "rail" },
+  { title: "Warehousing", text: "Keep goods organized between transport stages with storage and handling support.", media: "warehouse" },
+  { title: "Customs brokerage", text: "Prepare for customs clearance with support on declarations and required shipping documents.", media: "customs" },
 ];
 const EASE = [0.45, 0, 0.15, 1] as const;
 const NAVY = "#04042b";
@@ -132,7 +132,7 @@ export default function Services() {
               );
             })}
           </ul>
-          <div className="mt-10"><Button id="services-all" href="/services" variant="purple">All services <IconArrow /></Button></div>
+          <div className="mt-10"><Button id="services-all" href="/services" variant="purple">Explore All Services <IconArrow /></Button></div>
         </div>
         <div className="relative order-first aspect-square w-full overflow-hidden bg-[#0b0b1f] lg:order-2">{/* square like the clips: nothing cropped */}
           {SERVICES.map((sv, i) => {

@@ -18,7 +18,7 @@ export default async function BlogPage({ searchParams }: { searchParams: Promise
   const posts = POSTS.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE);
   return (
     <SubPage>
-      <PageIntro title="Blog" text="News, guides and updates from the WEFORWARD team." />
+      <PageIntro title="Blog" text="Logistics news, practical shipping guides and updates from the WEFORWARD team. Explore freight options, customs preparation and the details that can help you plan your next shipment." />
       <section aria-label="Posts" className="bg-white pb-20 md:pb-28">
         <div className="mx-auto max-w-[1600px] px-6 md:px-10 lg:px-16">
           <PostsGrid posts={posts} />

@@ -1,45 +1,73 @@
 "use client";
 
 import { motion, useReducedMotion } from "motion/react";
+import { IconBrandLinkedinFilled } from "@tabler/icons-react";
 import { Reveal, chamfer } from "@/components/brand/design-system";
 
-/* /about, first section: the founders. Navy panel, copy on the left, two staggered portraits on the right
-   that open upward out of a clip and settle from a slight zoom as they scroll in.
-   Names, roles, bios and photos are PLACEHOLDERS (Unsplash test portraits) until the real ones arrive. */
+/* /about, first section: the founders. Navy panel, copy on the left, two portraits side by side at the same height on the right.
+   Scroll-in: a brand-lime panel rises over each empty frame, then lifts off upward and uncovers the photo,
+   which settles from a zoom; role, name and bio follow one after another. The second portrait trails the first.
+   Hover (pointer devices): the photo eases in and a white button with the LinkedIn logo rises from the bottom-left corner;
+   on touch screens the button is always shown, and keyboard focus shows it too. Reduced motion: no reveal.
+   Bios, photos and LinkedIn URLs are PLACEHOLDERS until the real ones arrive. */
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
 const FOUNDERS = [
-  { name: "Founder name", role: "Co-founder", src: "/assets/founder-1.webp", bio: "A few lines about their background in freight forwarding and the part of the business they lead today." },
-  { name: "Founder name", role: "Co-founder", src: "/assets/founder-2.webp", bio: "A few lines about their background in freight forwarding and the part of the business they lead today." },
+  // TODO: real LinkedIn profile URLs; the second portrait reuses the first placeholder photo until the real one arrives
+  { name: "Kakhaber Kochiashvili", role: "Co-founder", src: "/assets/founder-1.webp", linkedin: "https://www.linkedin.com/", bio: "A few lines about their background in freight forwarding and the part of the business they lead today." },
+  { name: "Temo Maisuradze", role: "Co-founder", src: "/assets/founder-1.webp", linkedin: "https://www.linkedin.com/", bio: "A few lines about their background in freight forwarding and the part of the business they lead today." },
 ];
+
+const COVER_S = 1.25; // lime panel: rise + lift-off
+const UNCOVER_AT = 0.5; // share of COVER_S when the panel fully covers the frame and the photo is swapped in
 
 function Portrait({ f, index }: { f: (typeof FOUNDERS)[number]; index: number }) {
   const reduce = useReducedMotion();
-  const delay = reduce ? 0 : index * 0.15;
-  // the whole figure watches the viewport (a fully clipped frame never counts as "in view") and hands
-  // the reveal down to its parts through variants
+  const delay = reduce ? 0 : index * 0.22;
+  const swap = delay + COVER_S * UNCOVER_AT;
+  const line = (i: number) => ({
+    hidden: { opacity: 0, y: 14 },
+    shown: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT, delay: swap + 0.25 + i * 0.09 } },
+  });
+  // the whole figure watches the viewport and hands the reveal down to its parts through variants
   return (
-    <motion.figure className={index === 1 ? "sm:mt-24" : undefined}
-      initial={reduce ? false : "hidden"} whileInView="shown" viewport={{ once: true, amount: 0.25 }}>
-      {/* outer layer cuts the brand corner; the inner one animates its own clip (two clip-paths can't share an element) */}
-      <div className="relative aspect-[4/5]" style={chamfer(40, "tr")}>
-        {/* frame opens bottom-up; the photo inside settles from a slight zoom at the same time */}
-        <motion.div className="absolute inset-0 overflow-hidden bg-[#0e0e47]"
-          variants={{ hidden: { clipPath: "inset(100% 0% 0% 0%)" }, shown: { clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 1.1, ease: EASE_OUT, delay } } }}>
-          <motion.img
-            src={f.src} alt={`${f.name}, ${f.role}`} width={800} height={1000} loading="lazy" decoding="async"
-            className="absolute inset-0 h-full w-full object-cover"
-            variants={{ hidden: { scale: 1.18 }, shown: { scale: 1, transition: { duration: 1.5, ease: EASE_OUT, delay } } }}
-          />
-          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#04042b]/60 to-transparent" />
+    <motion.figure className="group"
+      initial={reduce ? false : "hidden"} whileInView="shown" viewport={{ once: true, amount: 0.3 }}>
+      <div className="relative aspect-[4/5] bg-[#0e0e47]" style={chamfer(40, "tr")}>
+        {/* photo: appears under the lime panel, then settles from a zoom while the panel lifts away */}
+        <motion.div className="absolute inset-0 overflow-hidden"
+          variants={{ hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: 0, delay: swap } } }}>
+          <div className="h-full w-full transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:group-hover:scale-[1.05]">
+            <motion.img
+              src={f.src} alt={`${f.name}, ${f.role}`} width={800} height={1000} loading="lazy" decoding="async"
+              className="h-full w-full object-cover"
+              variants={{ hidden: { scale: 1.3 }, shown: { scale: 1, transition: { duration: 1.6, ease: EASE_OUT, delay: swap } } }}
+            />
+          </div>
+          <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-[#04042b]/70 to-transparent opacity-60 transition-opacity duration-500 [@media(hover:hover)]:group-hover:opacity-100" />
         </motion.div>
+        {/* lime panel: rises bottom-up over the empty frame, then lifts off the top */}
+        <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-volt-500"
+          variants={{
+            hidden: { clipPath: "inset(100% 0% 0% 0%)" },
+            shown: {
+              clipPath: ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)", "inset(0% 0% 100% 0%)"],
+              transition: { duration: COVER_S, times: [0, UNCOVER_AT, 1], ease: EASE_IN_OUT, delay },
+            },
+          }} />
+        {/* LinkedIn: rises in on hover/focus (pointer devices); always visible on touch screens */}
+        <a href={f.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${f.name} on LinkedIn`}
+          className="absolute bottom-4 left-4 grid h-12 w-12 place-items-center bg-white text-[#0A66C2] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:focus-visible:translate-y-0 [@media(hover:hover)]:focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt-500 [@media(hover:hover)]:translate-y-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100"
+          style={chamfer(10, "tr")}>
+          <IconBrandLinkedinFilled className="h-8 w-8" />{/* official LinkedIn mark in LinkedIn blue */}
+        </a>
       </div>
-      <motion.figcaption className="mt-5"
-        variants={{ hidden: { opacity: 0, y: 12 }, shown: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE_OUT, delay: delay + 0.45 } } }}>
-        <p className="wf-sub flex items-center gap-2 text-[11px] font-bold text-volt-500"><span aria-hidden="true" className="h-1.5 w-1.5 bg-volt-500" />{f.role}</p>
-        <p className="mt-2 text-xl font-medium tracking-tight text-white md:text-2xl">{f.name}</p>
-        <p className="mt-2 max-w-sm text-[14px] leading-6 text-white/60">{f.bio}</p>
-      </motion.figcaption>
+      <figcaption className="mt-5">
+        <motion.p variants={line(0)} className="wf-sub flex items-center gap-2 text-[11px] font-bold text-volt-500"><span aria-hidden="true" className="h-1.5 w-1.5 bg-volt-500" />{f.role}</motion.p>
+        <motion.p variants={line(1)} className="mt-2 text-xl font-medium tracking-tight text-white md:text-2xl">{f.name}</motion.p>
+        <motion.p variants={line(2)} className="mt-2 max-w-sm text-[14px] leading-6 text-white/60">{f.bio}</motion.p>
+      </figcaption>
     </motion.figure>
   );
 }
@@ -51,13 +79,13 @@ export default function Founders() {
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink-950" style={chamfer(64, "tr")} />
         <div className="mx-auto grid max-w-[1600px] items-center gap-14 px-6 py-20 md:px-10 md:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 lg:px-12">
           <Reveal id="founders-copy">
-            <h2 id="founders-title" className="wf-head text-4xl md:text-6xl">The founders</h2>
+            <h2 id="founders-title" className="wf-head text-4xl md:text-5xl xl:text-6xl">The people who started WEFORWARD</h2>
             <p className="mt-6 max-w-md text-base leading-7 text-white/70">
-              WEFORWARD was founded in Tbilisi in 2009. Meet the people who started it.
+              Founded in Tbilisi in 2009, WEFORWARD has grown through the people who plan and manage each shipment. Meet the founders behind the company.
             </p>
           </Reveal>
           <div className="grid gap-10 sm:grid-cols-2 sm:gap-6 lg:gap-8">
-            {FOUNDERS.map((f, i) => <Portrait key={f.src} f={f} index={i} />)}
+            {FOUNDERS.map((f, i) => <Portrait key={f.name} f={f} index={i} />)}
           </div>
         </div>
       </div>

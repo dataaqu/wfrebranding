@@ -97,6 +97,7 @@ export function LogoHorizontal({ markColor = "var(--color-brand-500)", wordColor
 /* the hole zooms past the camera until the page fills the screen.     */
 /* markIntroDone() fires part-way so the page's entrances overlap.     */
 /* Reduced motion: static logo, then a 300 ms fade.                    */
+/* Page reload: no intro at all (see the inline script in app/layout).  */
 /* ------------------------------------------------------------------ */
 // The W's four strokes in writing order (mark viewBox units). `clip` is the slice of the W the
 // stroke owns (slices overlap by ~1.5 so no seam shows); the pen runs a→b, a little past the
@@ -120,6 +121,8 @@ export function Intro({ onDone }: { onDone?: () => void }) {
   const [hydrated, setHydrated] = useState(false); // until then a CSS fallback fades the logo in (slow JS)
 
   useEffect(() => {
+    // page reload: the loader is hidden by CSS (.wf-reload); reveal the page straight away
+    if (document.documentElement.classList.contains("wf-reload")) { markIntroDone(); onDone?.(); return; }
     let alive = true;
     const root = scope.current!;
     const $ = (sel: string) => Array.from(root.querySelectorAll<SVGElement>(sel));
@@ -212,7 +215,7 @@ export function Intro({ onDone }: { onDone?: () => void }) {
 
   const dotStyle = { transformBox: "fill-box", transformOrigin: "center" } as const;
   return (
-    <div ref={scope} className={`pointer-events-none fixed inset-0 z-50 overflow-hidden ${hydrated ? "" : "wf-intro-static"}`}>
+    <div ref={scope} className={`wf-intro pointer-events-none fixed inset-0 z-50 overflow-hidden ${hydrated ? "" : "wf-intro-static"}`}>
       {/* backdrop: solid until the exit, when the W-shaped hole in its mask turns on and zooms */}
       <svg className="wf-intro-bg absolute inset-0 h-full w-full" aria-hidden>
         <defs>

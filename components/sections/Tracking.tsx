@@ -16,8 +16,8 @@ const IconFlight = ({ className = "h-5 w-5" }: { className?: string }) => (
 );
 
 const MODES: Record<Mode, { label: string; title: string; desc: string; types: RefType[]; Icon: (p: { className?: string }) => React.ReactNode }> = {
-  sea: { label: "Container / B/L", title: "Follow your sea freight.", desc: "Choose the shipping line on your booking, then enter your reference.", types: ["container", "bill_of_lading", "booking"], Icon: IconContainer },
-  air: { label: "Air cargo · AWB", title: "Your air cargo, in focus.", desc: "Enter the master AWB from your carrier. Its first three digits identify the airline.", types: ["awb"], Icon: IconPlane },
+  sea: { label: "Container / Bill of Lading", title: "Follow your sea freight.", desc: "Choose the shipping line on your booking, then enter your reference.", types: ["container", "bill_of_lading", "booking"], Icon: IconContainer },
+  air: { label: "Air Cargo / AWB", title: "Your air cargo, in focus.", desc: "Enter the master AWB from your carrier. Its first three digits identify the airline.", types: ["awb"], Icon: IconPlane },
   vessel: { label: "Vessels", title: "Find the vessel.", desc: "Use the vessel name, IMO or MMSI from your shipping details.", types: ["vessel_name", "imo", "mmsi"], Icon: IconShip },
   flight: { label: "Flights", title: "Follow the flight.", desc: "Use a flight number or aircraft registration to open Flightradar24 details.", types: ["flight_number", "aircraft_registration"], Icon: IconFlight },
 };
@@ -103,8 +103,8 @@ export default function Tracking() {
     <section id="tracking" aria-labelledby="tracking-title" className="bg-white pb-24 pt-10">
       <div className="mx-auto max-w-[1600px] px-6 md:px-10 lg:px-16">
         <div className="flex flex-wrap items-end justify-between gap-6">
-          <Reveal id="tracking-head"><h2 id="tracking-title" className="wf-head text-4xl md:text-6xl" style={{ color: NAVY }}>Track your cargo</h2></Reveal>
-          <p className="max-w-sm text-sm leading-6 text-[#4b4b66]">Container, air waybill, vessel or flight. Open the right official tracker from one place.</p>
+          <Reveal id="tracking-head"><h2 id="tracking-title" className="wf-head text-4xl md:text-6xl" style={{ color: NAVY }}>Track Your Cargo</h2></Reveal>
+          <p className="max-w-md text-sm leading-6 text-[#4b4b66]">Find the right official tracker for your shipment. Select what you want to track, choose the relevant carrier or provider, and enter the reference exactly as it appears on your shipping documents.</p>
         </div>
 
         <div className="relative isolate mt-10" style={{ color: "#fff" }}>

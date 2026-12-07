@@ -7,15 +7,14 @@ import { WMark, chamfer } from "@/components/brand/design-system";
 /* Key figures under the team section: a brand-purple panel with the brand cut corner, three counters.
    When a figure scrolls into view its number counts up from 0 on its own (side by side, a touch later
    each). The server renders the final values and screen readers get them as text, so without JS, for
-   search engines and with reduced motion the real numbers are there.
-   Figures are placeholders until WEFORWARD confirms the real ones. */
+   search engines and with reduced motion the real numbers are there. */
 
 const STATS = [
   { value: 100000, label: "Tonnes of cargo moved" },
   { value: 12000, label: "Shipments delivered" },
   { value: 40, label: "Countries in our network" },
 ];
-const fmt = (n: number) => Math.round(n).toLocaleString("en-US").replace(/,/g, " "); // 100 000
+const fmt = (n: number) => Math.round(n).toLocaleString("en-US"); // 100,000
 
 const Plus = () => <span className="ml-1 align-top text-[0.5em] leading-none text-volt-500">+</span>;
 
@@ -64,9 +63,12 @@ export default function Stats() {
           {/* brand W, oversized and barely there, gives the panel depth without competing with the numbers */}
           <WMark color="#463dc1" className="pointer-events-none absolute -bottom-20 -right-6 h-80 w-auto opacity-60" />
           <div className="relative grid md:grid-cols-3">
-            <div className="flex flex-col gap-3 px-6 pb-4 pt-8 md:col-span-3 md:flex-row md:items-end md:justify-between md:px-8 md:pb-0 md:pt-12 lg:px-10">
-              <h2 id="stats-title" className="wf-head text-2xl leading-[1.1] text-white lg:text-[1.75rem]">Why us?</h2>
-              <p className="max-w-[34ch] text-[15px] leading-6 text-white/75 md:text-right">Because this is what we have already delivered.</p>
+            <div className="flex flex-col gap-5 px-6 pb-4 pt-8 md:col-span-3 md:px-8 md:pb-0 md:pt-12 lg:flex-row lg:items-end lg:justify-between lg:gap-12 lg:px-10">
+              <div>
+                <p className="wf-sub text-[11px] font-bold tracking-[0.12em] text-volt-500">Why WEFORWARD</p>
+                <h2 id="stats-title" className="wf-head mt-3 max-w-[18ch] text-3xl leading-[1.05] text-white lg:text-[2.5rem]">Experience that moves business forward</h2>
+              </div>
+              <p className="max-w-[56ch] text-[15px] leading-6 text-white/80">Since 2009, we have helped businesses move cargo across borders and through changing logistics conditions. Our team combines hands-on operational knowledge with a trusted international partner network to plan practical routes and manage the details along the way.</p>
             </div>
             <ul className="contents">
               {STATS.map((s, i) => <Stat key={s.label} s={s} i={i} />)}

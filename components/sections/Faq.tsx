@@ -3,33 +3,32 @@
 import { useState } from "react";
 import { Reveal } from "@/components/brand/design-system";
 
-// Answers stick to confirmed facts (weforward.ge services, corridor engine notes, tracking desk).
-// No prices, transit times or volumes: those are confirmed per shipment.
+// FAQ copy as supplied by the client. No prices, transit times or volumes: those are confirmed per shipment.
 const NAVY = "#04042b", PURPLE = "#644ff2";
 const FAQ = [
   {
     q: "Which transport modes do you handle?",
-    a: "Road, sea, air and rail freight, plus warehousing and customs brokerage. One team plans the whole journey, so your cargo never falls between two providers.",
+    a: "We coordinate road, sea, air and rail freight, along with warehousing and customs brokerage. Our team can help you choose a suitable option based on your cargo, route and timing.",
   },
   {
     q: "Can I ship less than a full truck or container?",
-    a: "Yes. By road we run groupage (LTL) imports from Europe, Turkey, China and Ukraine, and LTL exports to Armenia, Azerbaijan and Europe. By sea, LCL is available from China; other origins ship as full containers (FCL).",
+    a: "Yes. Groupage options may be available for smaller loads that do not need a full truck or container. Share your cargo details and route with us, and we’ll check the available options.",
   },
   {
     q: "Where can you ship from?",
-    a: "Our core corridors connect Georgia with Europe, China, Turkey, Central Asia and the Gulf. Sea and air freight cover origins worldwide, except Russia and Iran. Explore the routes above, then we confirm the exact option for your shipment.",
+    a: "We coordinate shipments from a range of international origins, including routes across Europe, China and other markets. Share your origin and destination so our team can confirm the available route.",
   },
   {
     q: "Do you handle customs clearance?",
-    a: "Yes. Our customs brokerage team takes care of clearance and trade compliance, so your shipment isn’t held up at the border.",
+    a: "Yes. We provide customs brokerage support and can help coordinate the documentation and clearance process for shipments entering or leaving Georgia.",
   },
   {
     q: "How do I track my shipment?",
-    a: "Open the “Track your cargo” page: choose container, air waybill, vessel or flight, enter your reference and we open the carrier’s official tracker for you.",
+    a: "Use the Track Your Cargo page to open the official tracking service for your carrier, container, air waybill, vessel or flight. You’ll need the relevant reference number from your shipping documents.",
   },
   {
     q: "How do I get a quote?",
-    a: "Send the form above with your origin, destination and what you’re shipping. Our team replies with a route and a quote. Private senders are welcome too, not only businesses.",
+    a: "Complete the quote form with your contact details, origin, destination, cargo description and expected timing. Our team will review the information and get back to you with a proposed route and quote.",
   },
 ];
 
@@ -39,7 +38,7 @@ export default function Faq() {
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-white px-6 pb-32 pt-10 md:px-10 lg:px-16">{/* scroll-mt: anchor jumps land below the fixed header */}
       <div className="mx-auto max-w-[1472px]">
         <Reveal id="faq-head" className="flex flex-wrap items-end gap-x-5 gap-y-2">
-          <h2 id="faq-title" className="wf-head text-4xl leading-none md:text-6xl" style={{ color: NAVY }}>Questions? Answered.</h2>
+          <h2 id="faq-title" className="wf-head text-4xl leading-none md:text-6xl" style={{ color: NAVY }}>Questions? We’ve got answers.</h2>
           <span className="wf-sub mb-1 text-[11px] font-bold tracking-[0.16em] text-[#8a89a6]">( FAQ )</span>
         </Reveal>
 

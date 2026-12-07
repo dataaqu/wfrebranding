@@ -12,8 +12,15 @@ import { SERVICES } from "./Services";
 
 const NAVY = "#04042b";
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
-// TODO: placeholder to size the cards (~5 lines) until the final per-service copy is written
-const LOREM = "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco.";
+// the /services page copy per service (the home accordion shows only the first sentence, SERVICES.text)
+const COPY: Record<string, string> = {
+  road: "Move full or partial loads across regional and international road networks. We coordinate the route, transport planning and delivery details, with options for full truckload (FTL) and groupage (LTL) shipments.",
+  sea: "Ship full containers or smaller consolidated loads through established ocean routes. Our team helps coordinate carrier options, port handling and onward transport to or from Georgia.",
+  air: "For time-sensitive, high-value or urgent cargo, air freight can help reduce time in transit. We coordinate the shipment details and connect your cargo with available air services to its destination.",
+  rail: "Rail can offer a practical balance of transit time and cost on selected trade routes. We help plan containerized cargo movements and coordinate the connections needed along the route.",
+  warehouse: "Keep goods organized between transport stages with storage and handling support. We can help coordinate receiving, temporary storage and onward distribution based on your shipment requirements.",
+  customs: "Prepare for customs clearance with support on declarations and required shipping documents. Our customs brokerage team helps coordinate the process and address documentation requirements for cargo entering or leaving Georgia.",
+};
 
 function Card({ s, index }: { s: (typeof SERVICES)[number]; index: number }) {
   const reduce = useReducedMotion();
@@ -53,10 +60,10 @@ function Card({ s, index }: { s: (typeof SERVICES)[number]; index: number }) {
 
         <div className="flex flex-1 flex-col p-6 md:p-8">
           <h2 className="wf-head text-2xl md:text-[1.7rem]" style={{ color: NAVY }}>{s.title}</h2>
-          <p className="mt-3 text-[15px] leading-7 text-[#4b4b66]">{LOREM}</p>
+          <p className="mt-3 text-[15px] leading-7 text-[#4b4b66]">{COPY[s.media] ?? s.text}</p>
           <Link href="/contact#quote"
             className="wf-sub mt-auto inline-flex items-center gap-2 pt-6 text-[12px] font-bold text-brand-500 transition-colors hover:text-[#04042b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-            Request a quote
+            Request a Quote
             <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </Link>
         </div>

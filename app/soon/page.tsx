@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import { BrandFonts, LogoHorizontal, WMark } from "@/components/brand/design-system";
-import { EMAIL, PHONES } from "@/lib/contact";
+import { EMAIL } from "@/lib/contact";
 import SoonTruck from "@/components/sections/SoonTruck";
 
 // Temporary holding page while the new site is finished. Not indexed.
 export const metadata: Metadata = {
-  title: "WEFORWARD - New webpage coming soon",
-  description: "Our new webpage is under construction and will be live very soon.",
+  title: "WEFORWARD - Under construction",
+  description: "New website loading. Shipments moving. While we rebuild our online presence, our teams keep your freight moving across every mode, on schedule.",
   robots: { index: false, follow: false },
 };
 
-const [PHONE, PHONE_HREF] = PHONES[0];
+const PHONE = "+995 568 33 33 92", PHONE_HREF = "tel:+995568333392";
 
 export default function ComingSoon() {
   return (
@@ -37,12 +37,13 @@ export default function ComingSoon() {
 
       <section className="mx-auto grid w-full max-w-[1400px] flex-1 items-center gap-10 px-5 pb-28 pt-10 md:px-10 md:pb-40">
         <div>
-          <p className="cs-up wf-sub text-[11px] text-volt-500" style={{ animationDelay: "80ms" }}>Under construction</p>
+          <p className="cs-up wf-sub text-[11px] text-volt-500" style={{ animationDelay: "80ms" }}>Rebranding in progress</p>
           <h1 className="cs-up wf-head mt-5 text-4xl sm:text-5xl lg:text-7xl xl:text-[5.25rem]" style={{ animationDelay: "160ms" }}>
-            New webpage.<br />Live very soon.
+            Under construction
           </h1>
           <p className="cs-up mt-7 max-w-[46ch] text-base leading-relaxed text-white/70 md:text-lg" style={{ animationDelay: "260ms" }}>
-            We are building a new home for WEFORWARD. Meanwhile, air, sea, rail, road and customs keep moving as usual.
+            <span className="font-medium text-white">New website loading. Shipments moving.</span><br />
+            While we rebuild our online presence, our teams keep your freight moving across every mode, on schedule.
           </p>
           <div className="cs-up mt-9 flex flex-wrap gap-3" style={{ animationDelay: "360ms" }}>
             <a href={`mailto:${EMAIL}`} className="wf-sub inline-flex min-h-12 items-center justify-center bg-volt-500 px-6 text-[13px] font-bold text-ink-950 transition-colors hover:bg-volt-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt-500 active:scale-[0.98]" style={{ clipPath: "polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%)" }}>

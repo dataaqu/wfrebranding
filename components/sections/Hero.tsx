@@ -258,7 +258,7 @@ export default function Hero() {
             style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "cover" }} />
           <video ref={videoMobile} className="md:hidden" src="/assets/hero-540.webm" poster="/assets/hero-port.webp" muted loop playsInline preload="none"
             style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "cover" }} />
-          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(4,4,43,0.62) 0%, rgba(4,4,43,0.46) 45%, rgba(4,4,43,0.3) 100%)" }} />
+          <div style={{ position: "absolute", inset: 0, background: "linear-gradient(180deg, rgba(4,4,43,0.7) 0%, rgba(4,4,43,0.6) 45%, rgba(4,4,43,0.42) 100%)" }} />
         </div>
 
 
@@ -285,8 +285,8 @@ export default function Hero() {
             animate={reduce || introDone ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
             transition={{ duration: 0.6, delay: reduce ? 0 : 0.25, ease: [0.16, 1, 0.3, 1] }}
           >
-            <p className="mx-auto mt-5 max-w-xl text-base leading-7 md:text-lg" style={{ color: "rgba(255,255,255,0.85)" }}>
-              Air, sea, rail and road freight plus customs brokerage - one partner moving your cargo from China, Europe and beyond to your door in Georgia.
+            <p className="mx-auto mt-5 max-w-3xl text-base leading-7 md:text-lg" style={{ color: "rgba(255,255,255,0.85)" }}>
+              From the first quote to the final delivery, <span className="font-medium text-volt-500">WEFORWARD</span> coordinates your cargo across air, sea, rail and road. We bring freight forwarding, customs brokerage and logistics support together under one roof, helping businesses move goods from China, Europe and beyond to destinations across Georgia.
             </p>
           </motion.div>
         </div>

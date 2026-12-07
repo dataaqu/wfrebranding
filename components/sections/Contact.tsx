@@ -109,7 +109,7 @@ export default function Contact() {
               Where is your cargo
               <span className="block" style={{ color: "#a296f7" }}>heading next?</span>
             </h2>
-            <p className="mx-auto mt-5 max-w-sm text-[15px] leading-7 text-white/75">Share a few details and our team will come back to you with a route and a quote.</p>
+            <p className="mx-auto mt-5 max-w-sm text-[15px] leading-7 text-white/75">Share a few details about your shipment and our team will come back to you with a route and a quote.</p>
           </div>
           <span className="wf-sub relative px-3 py-1.5 text-[11px] font-bold tracking-[0.16em] text-white ring-1 ring-inset ring-white/40">YOU DEAL. WE DELIVER.</span>
         </div>
@@ -131,19 +131,19 @@ export default function Contact() {
               <motion.form key="form" onSubmit={onSubmit} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.25 }}
                 className="grid gap-5 sm:grid-cols-2">
                 <label className="sm:col-span-2"><span className={LABEL}>Email<Req /></span>
-                  <input name="email" type="email" required autoComplete="email" placeholder="you@company.com" className={FIELD} /></label>
-                <label><span className={LABEL}>First name<Req /></span>
-                  <input name="first" required autoComplete="given-name" placeholder="First name" className={FIELD} /></label>
-                <label><span className={LABEL}>Last name<Req /></span>
-                  <input name="last" required autoComplete="family-name" placeholder="Last name" className={FIELD} /></label>
+                  <input name="email" type="email" required autoComplete="email" placeholder="name@company.com" className={FIELD} /></label>
+                <label><span className={LABEL}>First Name<Req /></span>
+                  <input name="first" required autoComplete="given-name" placeholder="Enter your first name" className={FIELD} /></label>
+                <label><span className={LABEL}>Last Name<Req /></span>
+                  <input name="last" required autoComplete="family-name" placeholder="Enter your last name" className={FIELD} /></label>
                 <label className="sm:col-span-2"><span className={LABEL}>Company <span className="font-normal text-[#9a99ad]">(optional)</span></span>
-                  <input name="company" autoComplete="organization" placeholder="Company name" className={FIELD} /></label>
+                  <input name="company" autoComplete="organization" placeholder="Enter your company name" className={FIELD} /></label>
                 <label className="sm:col-span-2"><span className={LABEL}>What are you shipping?</span>
-                  <textarea name="message" rows={4} placeholder="e.g. 2 pallets of electronics from Shenzhen to Tbilisi, ready in March. Add origin, destination, weight or anything we should know."
-                    className={`${FIELD} h-auto resize-none py-3 leading-6`} /></label>
+                  <textarea name="message" rows={4} placeholder="For example: 2 pallets of electronics from Shenzhen to Tbilisi, ready in March. Include the origin, destination, approximate weight or dimensions, and any timing requirements."
+                    className={`${FIELD} h-auto resize-none py-3 leading-6 max-sm:min-h-48`} /></label>
                 <div className="sm:col-span-2">
                   <button type="submit" disabled={!!flight} className="group flex h-12 w-full items-center justify-center gap-2 text-[14px] font-medium bg-[#04042b] text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#644ff2] active:scale-[0.99]">
-                    {flight ? "Sending…" : "Send request"}
+                    {flight ? "Sending…" : "Send Quote Request"}
                     <span ref={planeRef} className={`inline-block h-[18px] w-[18px] transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${flight ? "opacity-0" : ""}`}><PaperPlane className="h-full w-full" /></span>
                   </button>
                 </div>

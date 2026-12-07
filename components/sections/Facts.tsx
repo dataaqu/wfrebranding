@@ -3,21 +3,21 @@
 import { Reveal, chamfer } from "@/components/brand/design-system";
 
 /* About: text on one side, a photo on the other (stacked on phones, text first).
-   Copy and photo are placeholders until the real team content arrives. */
+   Home uses the default text below; /about passes its own paragraphs. Photo is a placeholder until the real team photo arrives. */
 
 const NAVY = "#04042b";
 const ABOUT = [
-  "We are freight forwarders, customs brokers and operations specialists who plan every shipment end to end, from the first quote to delivery at your door.",
-  "One team, one point of contact: we keep your cargo moving across air, sea, rail and road, and keep you informed at every step.",
+  "Every shipment has its own route, requirements and deadlines. Our freight forwarders, customs brokers and operations specialists coordinate the details from planning through delivery, so you have one team to contact and a clearer view of what happens next.",
+  "We work across air, sea, rail and road, connecting international routes with local expertise in Georgia. From a single shipment to regular supply chain needs, we help keep your cargo moving and your business informed at every step.",
 ];
 
-export default function Facts() {
+export default function Facts({ paragraphs = ABOUT }: { paragraphs?: string[] }) {
   return (
     <section id="about" aria-labelledby="about-title" className="relative z-10 bg-white py-16 md:py-24">
       <div className="mx-auto grid max-w-[1600px] items-center gap-12 px-6 md:grid-cols-2 md:gap-14 md:px-10 lg:px-16">
         <Reveal id="about-copy">
           <h2 id="about-title" className="wf-head text-4xl md:text-5xl" style={{ color: NAVY }}>The team behind your cargo</h2>
-          {ABOUT.map((t) => (
+          {paragraphs.map((t) => (
             <p key={t.slice(0, 20)} className="mt-6 max-w-xl text-base leading-7 text-[#4b4b66]">{t}</p>
           ))}
         </Reveal>

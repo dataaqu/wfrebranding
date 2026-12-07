@@ -48,23 +48,27 @@ function GroupTitle({ children }: { children: string }) {
   );
 }
 
-export default function Network() {
+// home uses this text; /about passes its own
+const INTRO = "International shipping depends on reliable connections. Our memberships and carrier relationships help us coordinate routes, capacity and local handling across major trade lanes.";
+
+export default function Network({ intro = INTRO }: { intro?: string }) {
   return (
     <section id="network" aria-labelledby="network-title" className="overflow-hidden bg-white pb-16 pt-8 md:pb-24 md:pt-12">
       <div className="mx-auto max-w-[1600px] px-6 md:px-10 lg:px-16">
         <Reveal id="network-head" className="mx-auto max-w-5xl text-center">
           <h2 id="network-title" className="wf-head text-balance text-4xl leading-[1.05] md:text-5xl" style={{ color: NAVY }}>A global network behind every shipment</h2>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#4b4b66] md:text-lg">{intro}</p>
         </Reveal>
 
         <div className="mt-10 md:mt-12">
-          <GroupTitle>Network memberships</GroupTitle>
+          <GroupTitle>Network Memberships</GroupTitle>
           <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
             {MEMBERSHIPS.map((m) => <li key={m.src}><Tile logo={m} className="h-32 md:h-40" /></li>)}
           </ul>
         </div>
 
         <div className="mt-14 md:mt-16">
-          <GroupTitle>Leading global carriers</GroupTitle>
+          <GroupTitle>Global Carrier Partners</GroupTitle>
         </div>
       </div>
 

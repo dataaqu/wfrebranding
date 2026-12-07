@@ -13,7 +13,11 @@ export const metadata: Metadata = {
 export default function ServicesPage() {
   return (
     <SubPage>
-      <PageIntro title="Services" text="Road, sea, air and rail freight, warehousing and customs brokerage - handled by one team end to end." />
+      <PageIntro
+        title="Services"
+        lead="Freight services built around your shipment"
+        text="Whether your cargo travels by road, sea, air or rail, our team coordinates the practical details from origin to destination. Add warehousing or customs brokerage when your shipment needs additional support."
+      />
       <ServicesGrid />
       <Routes />
     </SubPage>
