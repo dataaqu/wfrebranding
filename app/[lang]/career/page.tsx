@@ -15,15 +15,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   };
 }
 
-// TODO: sample openings to show the layout; replace with the real ones (empty list = the "no open positions" panel)
-const JOBS_EN: Job[] = [
-  { title: "Logistics Manager", team: "Operations", location: "Tbilisi", type: "Full-time", summary: "Plan and coordinate shipments across road, sea, air and rail, working with carriers and partners from booking through delivery." },
-  { title: "Sales Manager", team: "Sales", location: "Tbilisi", type: "Full-time", summary: "Build relationships with shipping customers, understand their cargo needs and prepare routes and quotes with the operations team." },
-];
-const JOBS_KA: Job[] = [
-  { title: "ლოჯისტიკის მენეჯერი", team: "ოპერაციები", location: "თბილისი", type: "სრული განაკვეთი", summary: "დაგეგმე და ზედამხედველობა გაუწიე საავტომობილო, საზღვაო, საჰაერო და სარკინიგზო გადაზიდვებს ჩვენს პარტნიორებთან თანამშრომლობის ფარგლებში - ტვირთის დაჯავშნიდან, მის ჩაბარებამდე." },
-  { title: "გაყიდვების მენეჯერი", team: "გაყიდვები", location: "თბილისი", type: "სრული განაკვეთი", summary: "დაამყარეთ ურთიერთობები სატრანსპორტო მომსახურების მომხმარებლებთან, შეისწავლეთ მათი ტვირთის გადაზიდვის საჭიროებები და საოპერაციო გუნდთან ერთად მოამზადეთ მარშრუტებისა და ფასების შეთავაზებები." },
-];
+// Openings per language. Empty until the real ones are connected (they will come from a CMS):
+// with no openings the page shows the "no open positions" panel and the CV form stays below it.
+const JOBS_EN: Job[] = [];
+const JOBS_KA: Job[] = [];
 
 export default async function CareerPage({ params }: { params: Promise<{ lang: string }> }) {
   const ka = (await params).lang === "ka";
@@ -32,13 +27,17 @@ export default async function CareerPage({ params }: { params: Promise<{ lang: s
     <SubPage>
       <PageIntro title={ka ? "კარიერა" : "Career"} text={ka ? "შემოუერთდი შენი ტვირთის მიღმა მყოფ გუნდს." : "Join the team behind your cargo."} />
       {JOBS.length ? (
-        <>
-          <Jobs jobs={JOBS} />
-          <CvUpload positions={JOBS.map((j) => j.title)} />
-        </>
+        <Jobs jobs={JOBS} />
       ) : (
-        <EmptyState title="No open positions right now" text="There are no open roles at the moment. We’re always glad to hear from people interested in freight forwarding, customs brokerage and logistics. Send us a short introduction and your CV, and we’ll be in touch if a suitable opportunity becomes available." cta={{ label: "Get in Touch", href: "/contact" }} />
+        <EmptyState
+          title={ka ? "ამჟამად ღია ვაკანსია არ არის" : "No open positions right now"}
+          text={ka
+            ? "ამ ეტაპზე ღია პოზიციები არ გვაქვს. ყოველთვის მოხარული ვართ გავიცნოთ ადამიანები, რომლებიც დაინტერესებული არიან ტვირთების გადაზიდვით, საბაჟო მომსახურებითა და ლოგისტიკით. გამოგვიგზავნე რეზიუმე მოკლე აღწერასთან ერთად და შესაფერისი შესაძლებლობის გამოჩენისას დაგიკავშირდებით."
+            : "There are no open roles at the moment. We’re always glad to hear from people interested in freight forwarding, customs brokerage and logistics. Send us a short introduction and your CV, and we’ll be in touch if a suitable opportunity becomes available."}
+          cta={{ label: ka ? "რეზიუმეს გაგზავნა" : "Send your CV", href: "#cv" }}
+        />
       )}
+      <CvUpload positions={JOBS.map((j) => j.title)} />
     </SubPage>
   );
 }
