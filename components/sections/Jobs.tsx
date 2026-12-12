@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useLang } from "@/lib/i18n-client";
 import { motion, useReducedMotion } from "motion/react";
 import { chamfer } from "@/components/brand/design-system";
 
@@ -14,10 +14,11 @@ const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 
 export default function Jobs({ jobs }: { jobs: Job[] }) {
   const reduce = useReducedMotion();
+  const ka = useLang() === "ka";
   return (
     <section aria-labelledby="jobs-title" className="bg-white pb-16 md:pb-20">
       <div className="mx-auto max-w-[1600px] px-6 md:px-10 lg:px-16">
-        <h2 id="jobs-title" className="sr-only">Open positions</h2>
+        <h2 id="jobs-title" className="sr-only">{ka ? "ღია ვაკანსიები" : "Open positions"}</h2>
         <ul className="space-y-4">
           {jobs.map((j, i) => (
             <motion.li key={j.title}
@@ -37,11 +38,11 @@ export default function Jobs({ jobs }: { jobs: Job[] }) {
                   <h3 className="wf-head mt-4 text-2xl md:text-[1.7rem]" style={{ color: NAVY }}>{j.title}</h3>
                   <p className="mt-2 max-w-2xl text-[15px] leading-7 text-[#4b4b66]">{j.summary}</p>
                 </div>
-                <Link href="#cv" aria-label={`Apply for ${j.title}`}
+                <Link href="#cv" aria-label={ka ? `განაცხადი: ${j.title}` : `Apply for ${j.title}`}
                   onClick={() => window.dispatchEvent(new CustomEvent("wf:apply", { detail: j.title }))}
                   className="wf-sub inline-flex min-h-12 shrink-0 items-center justify-center gap-2 self-start bg-brand-500 px-6 text-[13px] font-bold text-white transition-colors hover:bg-brand-400 md:self-center"
                   style={chamfer(14, "br")}>
-                  Apply
+                  {ka ? "განაცხადი" : "Apply"}
                   <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 </Link>
               </article>

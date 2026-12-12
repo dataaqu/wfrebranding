@@ -7,6 +7,8 @@ import { IconHome, IconMail, IconNews, IconPackage, IconTruckDelivery, IconUsers
 import { FloatingDock } from "@/components/ui/floating-dock";
 import { NAV } from "./Header";
 import { useIntroDone } from "@/lib/intro";
+import { localize, pageName, stripLang } from "@/lib/i18n";
+import { useLang } from "@/lib/i18n-client";
 
 /* Site dock (Aceternity Floating Dock) on every page: Home plus the header's links, each with its icon
    (the link to the page you are on is left out). Hidden at the top of the page; on the first scroll it springs up from the bottom, and it leaves again back at the top.
@@ -31,8 +33,10 @@ const LINKS = [
 
 export default function HomeDock() {
   const reduce = useReducedMotion();
-  const pathname = usePathname();
-  const items = LINKS.filter((l) => l.href !== pathname); // the page you are on is left out
+  const pathname = stripLang(usePathname());
+  const lang = useLang();
+  // the page you are on is left out; links keep the visitor in their language
+  const items = LINKS.filter((l) => l.href !== pathname).map((l) => ({ ...l, title: pageName(l.title, lang), href: localize(l.href, lang) }));
   const [shown, setShown] = useState(false);
   const introDone = useIntroDone();
   const [ready, setReady] = useState(false); // never over the home loader; right away on pages without one
@@ -51,7 +55,7 @@ export default function HomeDock() {
       <AnimatePresence>
         {shown && ready && (
           <motion.nav
-            aria-label="Page sections"
+            aria-label={lang === "ka" ? "გვერდები" : "Page sections"}
             className="pointer-events-auto"
             initial={reduce ? { opacity: 0 } : { opacity: 0, y: 80, scale: 0.92 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}

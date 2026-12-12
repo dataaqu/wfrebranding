@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLang } from "@/lib/i18n-client";
+import { localize } from "@/lib/i18n";
 import { motion, useReducedMotion } from "motion/react";
 import { createTimeline, stagger, svg, utils, type Timeline } from "animejs";
 import { markIntroDone, preloadCritical } from "@/lib/intro";
@@ -9,6 +11,9 @@ import { markIntroDone, preloadCritical } from "@/lib/intro";
 /* Fonts — Loos Wide from assets/fonts (preview only; web licence is   */
 /* the owner's responsibility). Falls back to Inter until files exist. */
 /* ------------------------------------------------------------------ */
+/* Georgian: Loos Wide carries Georgian glyphs in its own small files (unicode-range, so English pages never load them);
+   Georgian headlines use Loos ExtraWide as the brand book specifies (headlines ExtraWide, body Wide); Latin and digits in them
+   stay Loos Wide, as on the English site. */
 export function BrandFonts() {
   return (
     <style>{`
@@ -18,6 +23,14 @@ export function BrandFonts() {
 @font-face{font-family:"Loos Wide";src:url("/assets/fonts/loos-wide-bold.woff2") format("woff2");font-weight:600 900;font-display:swap}
 .wf-head span{font-size:inherit !important;line-height:inherit !important;font-weight:inherit;letter-spacing:inherit}
 .wf-sub{font-family:"Loos Wide","Inter",ui-sans-serif,system-ui,sans-serif;font-weight:500;text-transform:uppercase;letter-spacing:0.04em}
+:lang(ka) .wf-head,:lang(ka) .wf-sub{text-transform:none;line-height:1.15 !important}
+:lang(ka) .wf-sub{letter-spacing:0}
+@font-face{font-family:"Loos Wide";src:url("/assets/fonts/loos-wide-light-ka.woff2") format("woff2");font-weight:300;font-display:swap;unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:"Loos Wide";src:url("/assets/fonts/loos-wide-medium-ka.woff2") format("woff2");font-weight:400 500;font-display:swap;unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:"Loos Wide";src:url("/assets/fonts/loos-wide-bold-ka.woff2") format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:"Loos ExtraWide";src:url("/assets/fonts/loos-extrawide-medium-ka.woff2") format("woff2");font-weight:400 500;font-display:swap;unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+@font-face{font-family:"Loos ExtraWide";src:url("/assets/fonts/loos-extrawide-bold-ka.woff2") format("woff2");font-weight:600 900;font-display:swap;unicode-range:U+10A0-10FF,U+1C90-1CBF,U+2D00-2D2F}
+:lang(ka) .wf-head{font-family:"Loos ExtraWide","Loos Wide","Inter",ui-sans-serif,system-ui,sans-serif}
 `}</style>
   );
 }
@@ -291,8 +304,9 @@ export function Button({ children, id, variant = "lime", type = "button", href, 
   }[variant];
   const cls = `wf-sub inline-flex min-h-12 shrink-0 whitespace-nowrap items-center justify-center gap-3 rounded-btn px-6 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt-500 ${styles}`;
   const tap = reduce ? undefined : { scale: 0.98 };
+  const lang = useLang();
   if (href) {
-    return <motion.a data-anim={id} href={href} whileTap={tap} transition={{ duration: 0.12 }} className={cls} style={variant !== "ghost" ? chamfer(14, "br") : undefined}>{children}</motion.a>;
+    return <motion.a data-anim={id} href={localize(href, lang)} whileTap={tap} transition={{ duration: 0.12 }} className={cls} style={variant !== "ghost" ? chamfer(14, "br") : undefined}>{children}</motion.a>;
   }
   return <motion.button data-anim={id} type={type} onClick={onClick} whileTap={tap} transition={{ duration: 0.12 }} className={cls} style={variant !== "ghost" ? chamfer(14, "br") : undefined}>{children}</motion.button>;
 }

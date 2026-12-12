@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useLang } from "@/lib/i18n-client";
 import { motion, useReducedMotion } from "motion/react";
 import { Reveal, chamfer } from "@/components/brand/design-system";
 import { POSTS, formatPostDate, type Post } from "@/lib/blog";
 
 /* Blog cards. The newest post leads as a large card; the next ones sit beside it as compact rows.
-   Used on the home page (latest four + "See more") and on /blog. Posts are test content (lib/blog.ts),
+   Used on the home page (latest four + "See more") and on /blog. Posts come from lib/blog.ts (empty for now),
    and cards don't open an article yet — there are no post pages until the real content exists. */
 
 const NAVY = "#04042b";
@@ -16,7 +16,7 @@ function Meta({ p }: { p: Post }) {
   return (
     <p className="flex items-center gap-3 text-[12px] text-[#6f6e88]">
       <span className="wf-sub flex items-center gap-1.5 font-bold text-brand-500"><span aria-hidden="true" className="h-1.5 w-1.5 bg-brand-500" />{p.tag}</span>
-      <time dateTime={p.date}>{formatPostDate(p.date)}</time>
+      <time dateTime={p.date}>{formatPostDate(p.date, useLang())}</time>
     </p>
   );
 }
@@ -113,16 +113,17 @@ export function Pagination({ page, pages }: { page: number; pages: number }) {
   const arrow = (dir: "prev" | "next") => (
     <svg viewBox="0 0 24 24" className={`h-4 w-4 ${dir === "prev" ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
   );
+  const ka = useLang() === "ka";
   return (
-    <nav aria-label="Blog pages" className="mt-12 flex items-center justify-center gap-2">
+    <nav aria-label={ka ? "ბლოგის გვერდები" : "Blog pages"} className="mt-12 flex items-center justify-center gap-2">
       {page > 1
-        ? <Link href={href(page - 1)} aria-label="Previous page" className={`${BOX} text-brand-500 ring-1 ring-inset ring-[#e9e7f4] hover:bg-[#f3f2fd]`}>{arrow("prev")}</Link>
+        ? <Link href={href(page - 1)} aria-label={ka ? "წინა გვერდი" : "Previous page"} className={`${BOX} text-brand-500 ring-1 ring-inset ring-[#e9e7f4] hover:bg-[#f3f2fd]`}>{arrow("prev")}</Link>
         : <span aria-hidden="true" className={`${BOX} text-[#c9c8d6] ring-1 ring-inset ring-[#f0eff6]`}>{arrow("prev")}</span>}
       {Array.from({ length: pages }, (_, i) => i + 1).map((n) => n === page
         ? <span key={n} aria-current="page" className={`${BOX} bg-ink-950 text-white`} style={chamfer(8, "tr")}>{n}</span>
         : <Link key={n} href={href(n)} className={`${BOX} ring-1 ring-inset ring-[#e9e7f4] hover:bg-[#f3f2fd]`} style={{ color: NAVY }}>{n}</Link>)}
       {page < pages
-        ? <Link href={href(page + 1)} aria-label="Next page" className={`${BOX} text-brand-500 ring-1 ring-inset ring-[#e9e7f4] hover:bg-[#f3f2fd]`}>{arrow("next")}</Link>
+        ? <Link href={href(page + 1)} aria-label={ka ? "შემდეგი გვერდი" : "Next page"} className={`${BOX} text-brand-500 ring-1 ring-inset ring-[#e9e7f4] hover:bg-[#f3f2fd]`}>{arrow("next")}</Link>
         : <span aria-hidden="true" className={`${BOX} text-[#c9c8d6] ring-1 ring-inset ring-[#f0eff6]`}>{arrow("next")}</span>}
     </nav>
   );
@@ -143,15 +144,17 @@ function PostsLayout({ posts }: { posts: Post[] }) {
 
 /** Home page: latest four posts and a link to the blog. */
 export default function BlogPreview() {
+  const ka = useLang() === "ka";
+  if (!POSTS.length) return null; // no posts yet: the home page leaves the section out
   return (
     <section id="blog" aria-labelledby="blog-title" className="bg-white py-16 md:py-24">
       <div className="mx-auto max-w-[1600px] px-6 md:px-10 lg:px-16">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-          <Reveal id="blog-head"><h2 id="blog-title" className="wf-head text-4xl md:text-6xl" style={{ color: NAVY }}>Latest news</h2></Reveal>
+          <Reveal id="blog-head"><h2 id="blog-title" className="wf-head text-4xl md:text-6xl" style={{ color: NAVY }}>{ka ? "ბოლო სიახლეები" : "Latest news"}</h2></Reveal>
           <Link href="/blog"
             className="wf-sub inline-flex min-h-12 items-center gap-3 bg-brand-500 px-6 text-[13px] font-bold text-white transition-colors hover:bg-brand-400"
             style={chamfer(14, "br")}>
-            See more
+            {ka ? "მეტის ნახვა" : "See more"}
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </Link>
         </div>

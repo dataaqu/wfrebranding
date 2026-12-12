@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "@/lib/i18n-client";
 import { WMark, chamfer } from "@/components/brand/design-system";
 
 /** Placeholder panel for pages whose content isn't published yet (no openings, no posts). */

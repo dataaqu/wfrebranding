@@ -3,6 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { IconBrandLinkedinFilled } from "@tabler/icons-react";
 import { Reveal, chamfer } from "@/components/brand/design-system";
+import { useLang } from "@/lib/i18n-client";
 
 /* /about, first section: the founders. Navy panel, copy on the left, two portraits side by side at the same height on the right.
    Scroll-in: a brand-lime panel rises over each empty frame, then lifts off upward and uncovers the photo,
@@ -19,10 +20,19 @@ const FOUNDERS = [
   { name: "Temo Maisuradze", role: "Co-founder", src: "/assets/founder-1.webp", linkedin: "https://www.linkedin.com/", bio: "A few lines about their background in freight forwarding and the part of the business they lead today." },
 ];
 
+// Georgian name, role and (placeholder) bio, in the same order as FOUNDERS
+const FOUNDERS_KA = [
+  { name: "კახაბერ კოჩიაშვილი", role: "თანადამფუძნებელი / დირექტორი", bio: "რამდენიმე წინადადება მის გამოცდილებაზე ტვირთების გადაზიდვაში და კომპანიაში დღევანდელ როლზე." },
+  { name: "თემო მაისურაძე", role: "თანადამფუძნებელი / დირექტორი", bio: "რამდენიმე წინადადება მის გამოცდილებაზე ტვირთების გადაზიდვაში და კომპანიაში დღევანდელ როლზე." },
+];
+const T = {
+  en: { title: "The people who started WEFORWARD", text: "Founded in Tbilisi in 2009, WEFORWARD has grown through the people who plan and manage each shipment. Meet the founders behind the company.", onLinkedIn: "on LinkedIn" },
+  ka: { title: "WEFORWARD-ის დამფუძნებლები", text: "2009 წელს თბილისში დაფუძნებული WEFORWARD იმ ადამიანების შრომით გაიზარდა, რომლებიც თითოეული გადაზიდვის დაგეგმვასა და მართვაში იღებენ მონაწილეობას. გაიცანით კომპანიის დამფუძნებლები.", onLinkedIn: "- LinkedIn" },
+};
 const COVER_S = 1.25; // lime panel: rise + lift-off
 const UNCOVER_AT = 0.5; // share of COVER_S when the panel fully covers the frame and the photo is swapped in
 
-function Portrait({ f, index }: { f: (typeof FOUNDERS)[number]; index: number }) {
+function Portrait({ f, index, onLinkedIn }: { f: (typeof FOUNDERS)[number]; index: number; onLinkedIn: string }) {
   const reduce = useReducedMotion();
   const delay = reduce ? 0 : index * 0.22;
   const swap = delay + COVER_S * UNCOVER_AT;
@@ -57,7 +67,7 @@ function Portrait({ f, index }: { f: (typeof FOUNDERS)[number]; index: number })
             },
           }} />
         {/* LinkedIn: rises in on hover/focus (pointer devices); always visible on touch screens */}
-        <a href={f.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${f.name} on LinkedIn`}
+        <a href={f.linkedin} target="_blank" rel="noopener noreferrer" aria-label={`${f.name} ${onLinkedIn}`}
           className="absolute bottom-4 left-4 grid h-12 w-12 place-items-center bg-white text-[#0A66C2] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:focus-visible:translate-y-0 [@media(hover:hover)]:focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt-500 [@media(hover:hover)]:translate-y-3 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:translate-y-0 [@media(hover:hover)]:group-hover:opacity-100"
           style={chamfer(10, "tr")}>
           <IconBrandLinkedinFilled className="h-8 w-8" />{/* official LinkedIn mark in LinkedIn blue */}
@@ -73,19 +83,21 @@ function Portrait({ f, index }: { f: (typeof FOUNDERS)[number]; index: number })
 }
 
 export default function Founders() {
+  const ka = useLang() === "ka";
+  const t = ka ? T.ka : T.en;
   return (
     <section id="founders" aria-labelledby="founders-title" className="bg-white px-0 md:px-4">
       <div className="relative isolate text-white">
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink-950" style={chamfer(64, "tr")} />
         <div className="mx-auto grid max-w-[1600px] items-center gap-14 px-6 py-20 md:px-10 md:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 lg:px-12">
           <Reveal id="founders-copy">
-            <h2 id="founders-title" className="wf-head text-4xl md:text-5xl xl:text-6xl">The people who started WEFORWARD</h2>
+            <h2 id="founders-title" className={`wf-head text-4xl md:text-5xl ${ka ? "lg:text-[1.9rem] xl:text-[2.5rem]" : "xl:text-6xl"}`}>{/* long Georgian words in ExtraWide need a smaller size */}{t.title}</h2>
             <p className="mt-6 max-w-md text-base leading-7 text-white/70">
-              Founded in Tbilisi in 2009, WEFORWARD has grown through the people who plan and manage each shipment. Meet the founders behind the company.
+              {t.text}
             </p>
           </Reveal>
           <div className="grid gap-10 sm:grid-cols-2 sm:gap-6 lg:gap-8">
-            {FOUNDERS.map((f, i) => <Portrait key={f.name} f={f} index={i} />)}
+            {FOUNDERS.map((f, i) => <Portrait key={f.src + i} f={ka ? { ...f, ...FOUNDERS_KA[i] } : f} index={i} onLinkedIn={t.onLinkedIn} />)}
           </div>
         </div>
       </div>

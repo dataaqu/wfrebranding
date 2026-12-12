@@ -2,7 +2,9 @@
 
 import { cloneElement, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Reveal, chamfer, IconPlane, IconShip, IconTrain, IconTruck } from "@/components/brand/design-system";
-import { L, loadRoutesEngine, project, type CountryShape, type Leg, type Place, type Region, type Route, type RoutesEngine } from "@/lib/routes-engine";
+import { useLang } from "@/lib/i18n-client";
+import COUNTRIES_KA from "@/data/countries-ka.json";
+import { L as L_EN, loadRoutesEngine, project, type CountryShape, type Leg, type Place, type Region, type Route, type RoutesEngine } from "@/lib/routes-engine";
 
 /* Route explorer — 1:1 behavioural port of weforward-brand-concept #route-explorer
    (cinematic-v19.js renderer + studio-v27.js workspace: country search, regions disclosure,
@@ -130,7 +132,7 @@ const spriteOf = (m: string): keyof typeof SPRITES => (m === "air" ? "plane" : m
 type StopType = "origin" | "destination" | "warehouse" | "terminal" | "border" | "port" | "air" | "stop";
 /** What a stop is, from the engine's data: kind, adjacent leg modes, and its name. */
 function stopType(route: Route, i: number): StopType {
-  const s = route.stops[i], name = L(s.name);
+  const s = route.stops[i], name = L_EN(s.name); // English names drive the type checks below
   if (i === route.stops.length - 1) return "destination";
   if (s.kind === "warehouse") return "warehouse";
   if (s.kind === "terminal") return "terminal";
@@ -141,6 +143,19 @@ function stopType(route: Route, i: number): StopType {
   if ([before, after].some((m) => m === "ferry" || m === "sea" || m === "connection") || /port|gateway/i.test(name)) return "port";
   return "stop";
 }
+// Georgian UI copy (route/country names come from the engine, which already carries [en, ka] pairs)
+const MODE_KA: Record<ModeKey, string> = { road: "საავტომობილო", sea: "საზღვაო", rail: "სარკინიგზო", air: "საჰაერო" };
+const COPY_KA: Record<string, string> = {
+  road: "საავტომობილო", sea: "საზღვაო", rail: "სარკინიგზო", air: "საჰაერო დერეფანი", ferry: "საბორნე გადასასვლელი", connection: "კარიბჭის კავშირი",
+  warehouse: "საწყობში მიღება", terminal: "სარკინიგზო დატვირთვის ტერმინალი", arrival: "ჩამოსვლა", gateway: "საქართველო",
+  note: "დერეფნები საილუსტრაციოა. კავშირები და ხელმისაწვდომობა თითოეული გადაზიდვისთვის ცალკე დასტურდება.",
+  airNote: "საჰაერო დერეფნები აჩვენებს წარმომადგენლობით წარმოშობის ადგილებს და არა პირდაპირი რეისების განრიგს.",
+};
+const STOP_LABEL_KA: Record<StopType, string> = { origin: "გამგზავრება", destination: "დანიშნულება", warehouse: "საწყობი", terminal: "სარკინიგზო ტერმინალი", border: "საზღვრის გადაკვეთა", port: "პორტი", air: "აეროპორტი", stop: "გაჩერება" };
+const UI = {
+  en: { h2: "Your route. In focus.", l1: "Your route.", l2: "In focus.", lead: "Choose a country. Explore the connections. See every stage.", captionSeaAir: "Choose on the map or search any country.", captionLand: "Search available overland corridors.", transport: "Transport", transportMode: "Transport mode", delivering: "Where are we delivering?", starting: "Where are we starting?", search: "Search a country…", clear: "Clear search", noMatch: "No matching country", corridor: "Choose a corridor", browse: "Browse regions & corridors", selectRegion: "Select a country or region", transit: "Transit", worldwide: "Worldwide coverage", toFrom: "To and from Georgia", arrival: "Arrival", finalDest: "Final destination", preview: "Route preview", consolidation: "Consolidation stops", uae: ["United Arab", "Emirates"] },
+  ka: { h2: "თქვენი მარშრუტი თქვენს თვალწინ.", l1: "თქვენი მარშრუტი", l2: "თქვენს თვალწინ.", lead: "აირჩიეთ ქვეყანა, აღმოაჩინეთ კავშირები და გაეცანით მარშრუტის თითოეულ ეტაპს.", captionSeaAir: "აირჩიეთ რუკაზე ან მოძებნეთ ნებისმიერი ქვეყანა.", captionLand: "მოძებნეთ ხელმისაწვდომი სახმელეთო დერეფნები.", transport: "ტრანსპორტი", transportMode: "ტრანსპორტის სახეობა", delivering: "სად მივაწოდოთ?", starting: "საიდან ვიწყებთ?", search: "მოძებნეთ ქვეყანა…", clear: "ძიების გასუფთავება", noMatch: "ქვეყანა ვერ მოიძებნა", corridor: "აირჩიეთ დერეფანი", browse: "რეგიონები და დერეფნები", selectRegion: "აირჩიეთ ქვეყანა ან რეგიონი", transit: "ტრანზიტი", worldwide: "მსოფლიო დაფარვა", toFrom: "საქართველოში და საქართველოდან", arrival: "ჩამოსვლა", finalDest: "საბოლოო დანიშნულება", preview: "მარშრუტის მიმოხილვა", consolidation: "კონსოლიდაციის პუნქტები", uae: ["არაბთა გაერთიანებული", "საამიროები"] },
+};
 const STOP_LABEL: Record<StopType, string> = { origin: "Origin", destination: "Destination", warehouse: "Warehouse", terminal: "Rail terminal", border: "Border crossing", port: "Port", air: "Air gateway", stop: "Stop" };
 const I = {
   pin: <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg>,
@@ -196,6 +211,11 @@ type StopRef = { g: SVGGElement | null; inner: SVGGElement | null; leader: SVGPa
 type LabelRef = { g: SVGGElement | null; leader: SVGPathElement | null; dot: SVGCircleElement | null; label: SVGGElement | null };
 
 export default function Routes() {
+  const ka = useLang() === "ka";
+  const L = (v: Parameters<typeof L_EN>[0]) => (Array.isArray(v) ? v[ka ? 1 : 0] || v[0] : v ?? "");
+  const ui = ka ? UI.ka : UI.en;
+  const COPY_L = ka ? { ...COPY, ...COPY_KA } : COPY;
+  const STOP_L = ka ? STOP_LABEL_KA : STOP_LABEL;
   const [engine, setEngine] = useState<RoutesEngine | null>(null);
   const [shapes, setShapes] = useState<CountryShape[]>([]);
   const [route, setRoute] = useState<Route | null>(null);
@@ -349,7 +369,7 @@ export default function Routes() {
     const pct = (e / total) * 100;
     if (progressRef.current) {
       progressRef.current.value = pct.toFixed(1);
-      progressRef.current.setAttribute("aria-valuetext", `${Math.round(pct)}% · ${COPY[b.leg.mode]} · ${L(b.leg.from.name)} - ${L(b.leg.to.name)}`);
+      progressRef.current.setAttribute("aria-valuetext", `${Math.round(pct)}% · ${COPY_L[b.leg.mode]} · ${L(b.leg.from.name)} - ${L(b.leg.to.name)}`);
     }
     if (outputRef.current) outputRef.current.textContent = Math.round(pct) + "%";
     setLegIndex((prev) => (prev === idx ? prev : idx));
@@ -408,7 +428,7 @@ export default function Routes() {
       item.g.style.display = show ? "" : "none";
       item.g.setAttribute("tabindex", show ? "0" : "-1");
       if (!show) return;
-      const lines = r.id === "uae" ? ["United Arab", "Emirates"] : [L(r.label)];
+      const lines = r.id === "uae" ? ui.uae : [L(r.label)];
       const lw = Math.max(47, Math.max(...lines.map((v) => v.length)) * 6.2 + 22), lh = lines.length > 1 ? 37 : 27;
       const a = project(r.point), w = lw * s, h = lh * s, pref = [a[0] + r.offset[0] * s, a[1] + r.offset[1] * s];
       let best: { x: number; y: number; score: number } | null = null;
@@ -504,7 +524,7 @@ export default function Routes() {
   useEffect(() => {
     if (!engine || !route) return;
     const c = engine.countries.find((x) => x.id === route.country);
-    setQuery(c ? L(c.label) : "");
+    setQuery(c ? countryName(c) : "");
     setTip(null);
     setListOpen(false);
     setActive(-1);
@@ -521,11 +541,15 @@ export default function Routes() {
     if (route.country ? c.id === route.country : c.region === region) return "selected";
     return engine.countryAvailable(c.id, route.mode, route.options) ? "enabled" : "off";
   }, [engine, route, region]);
+  // Georgian country names: the engine has only some; data/countries-ka.json fills the rest (CLDR names)
+  const kaNames = useMemo(() => (ka && engine ? new Map(engine.countries.map((c) => [c.id, (COUNTRIES_KA as Record<string, string>)[c.id] ?? c.label[1] ?? c.label[0]])) : null), [ka, engine]);
+  const countryName = (c: { id: string; label: [string, string] }) => kaNames?.get(c.id) ?? L(c.label);
+  const shapesL = useMemo(() => (kaNames ? shapes.map((s) => ({ ...s, name: kaNames.get(s.id) ?? s.name })) : shapes), [kaNames, shapes]);
   const filtered = useMemo(() => {
     if (!engine || !route) return [];
     const q = query.trim().toLocaleLowerCase();
-    return engine.countries.filter((c) => engine.countryAvailable(c.id, route.mode, route.options) && c.label.some((n) => n.toLocaleLowerCase().includes(q))).slice(0, 40);
-  }, [engine, route, query]);
+    return engine.countries.filter((c) => engine.countryAvailable(c.id, route.mode, route.options) && [...c.label, kaNames?.get(c.id) ?? ""].some((n) => n.toLocaleLowerCase().includes(q))).slice(0, 40);
+  }, [engine, route, query, kaNames]);
   const regionButtons = useMemo(() => (engine && route
     ? engine.regions.filter((r) => route.mode === "air" || route.mode === "sea" || engine.families.some((f) => f.region === r.id && f.mode === route.mode))
     : []), [engine, route]);
@@ -541,7 +565,7 @@ export default function Routes() {
   const first = (p: Place) => L(p.name).split(" · ")[0];
   const setOption = (key: string, value: string) => selectRoute(route.id, { ...route.options, [key]: value });
   const chooseCountry = (id: string) => { selectCountry(id); setListOpen(false); setActive(-1); inputRef.current?.focus(); };
-  const caption = L(route.notice || route.serviceNote) || (route.mode === "sea" || route.mode === "air" ? "Choose on the map or search any country." : "Search available overland corridors.");
+  const caption = L(route.notice || route.serviceNote) || (route.mode === "sea" || route.mode === "air" ? ui.captionSeaAir : ui.captionLand);
 
   /* ---------- presentational tokens ---------- */
   const PRESS = "transition-[transform,background-color,color,box-shadow] duration-150 ease-out active:scale-[0.97]";
@@ -556,13 +580,13 @@ export default function Routes() {
       <div className="mx-auto max-w-[1600px] px-6 md:px-10 lg:px-16">
         <div className="flex flex-wrap items-end justify-between gap-6">
           <Reveal id="routes-head">
-            <h2 className="sr-only">Your route. In focus.</h2>
+            <h2 className="sr-only">{ui.h2}</h2>
             <div aria-hidden="true">
-              <div className="wf-head text-4xl md:text-6xl" style={{ color: INK }}>Your route.</div>
-              <div className="wf-head text-4xl md:text-6xl" style={{ color: PURPLE }}>In focus.</div>
+              <div className="wf-head text-4xl md:text-6xl" style={{ color: INK }}>{ui.l1}</div>
+              <div className="wf-head text-4xl md:text-6xl" style={{ color: PURPLE }}>{ui.l2}</div>
             </div>
           </Reveal>
-          <p className="max-w-[17rem] text-[15px] leading-7" style={{ color: "#4b4b66" }}>Choose a country. Explore the connections. See every stage.</p>
+          <p className="max-w-[17rem] text-[15px] leading-7" style={{ color: "#4b4b66" }}>{ui.lead}</p>
         </div>
 
 
@@ -574,12 +598,12 @@ export default function Routes() {
           <div aria-hidden="true" className="absolute inset-0 -z-10 bg-white" style={chamfer(24, "tr")} />
           <div className="flex flex-col gap-4 md:flex-row md:items-start lg:flex-col lg:items-stretch">
             <div className="shrink-0">
-              <span className={LABEL} style={{ color: "#686879" }}>Transport</span>
-              <div role="group" aria-label="Transport mode" className="mt-2 inline-flex gap-0.5 bg-[#f6f5fc] p-1 ring-1 ring-inset ring-[#e9e7f7]">
+              <span className={LABEL} style={{ color: "#686879" }}>{ui.transport}</span>
+              <div role="group" aria-label={ui.transportMode} className="mt-2 inline-flex gap-0.5 bg-[#f6f5fc] p-1 ring-1 ring-inset ring-[#e9e7f7]">
                 {MODES.map((m) => {
                   const on = route.mode === m.key;
                   return (
-                    <button key={m.key} type="button" aria-pressed={on} aria-label={`${m.label} · ${m.sub}`} title={`${m.label} · ${m.sub}`} onClick={() => selectMode(m.key)}
+                    <button key={m.key} type="button" aria-pressed={on} aria-label={`${ka ? MODE_KA[m.key] : m.label} · ${m.sub}`} title={`${ka ? MODE_KA[m.key] : m.label} · ${m.sub}`} onClick={() => selectMode(m.key)}
                       className={`inline-flex h-9 w-11 items-center justify-center ${PRESS} ${on ? "" : "[@media(hover:hover)]:hover:bg-white"}`}
                       style={on ? { background: INK, color: LIME, boxShadow: "0 1px 2px rgba(4,4,43,0.18)" } : { color: "#5a49e6" }}>
                       <m.Icon className="h-[18px] w-[18px]" />
@@ -589,11 +613,11 @@ export default function Routes() {
               </div>
             </div>
             <div ref={searchRef} className="relative min-w-0 flex-1">
-              <label htmlFor="route-country-search" className={LABEL} style={{ color: "#686879" }}>{route.options.direction === "export" ? "Where are we delivering?" : "Where are we starting?"}</label>
+              <label htmlFor="route-country-search" className={LABEL} style={{ color: "#686879" }}>{route.options.direction === "export" ? ui.delivering : ui.starting}</label>
               <div className="relative mt-2 flex h-11 items-center gap-2.5 bg-[#f6f5fc] px-3.5 ring-1 ring-inset ring-[#e9e7f7] transition-[box-shadow,background-color] duration-150 [@media(hover:hover)]:hover:ring-[#d6d1fa] focus-within:bg-white focus-within:ring-2 focus-within:ring-brand-500" style={{ color: "#8a89a3" }}>
                 {I.search}
                 <input id="route-country-search" ref={inputRef} type="search" autoComplete="off" role="combobox" aria-autocomplete="list" aria-expanded={listOpen} aria-controls="route-country-results"
-                  aria-activedescendant={listOpen && active >= 0 ? `country-result-${active}` : undefined} placeholder="Search a country…" value={query}
+                  aria-activedescendant={listOpen && active >= 0 ? `country-result-${active}` : undefined} placeholder={ui.search} value={query}
                   onChange={(e) => { setQuery(e.target.value); setListOpen(true); setActive(-1); }}
                   onFocus={(e) => { e.target.select(); setListOpen(true); setActive(-1); }}
                   onKeyDown={(e) => {
@@ -609,22 +633,22 @@ export default function Routes() {
                     if (e.key === "Enter" && filtered.length) { e.preventDefault(); chooseCountry(filtered[Math.max(0, active)].id); }
                   }}
                   className="h-full w-full bg-transparent text-[14px] outline-none placeholder:text-[#8a89a3] [&::-webkit-search-cancel-button]:hidden" style={{ color: INK }} />
-                <button type="button" aria-label="Clear search" onClick={() => { setQuery(""); inputRef.current?.focus(); setListOpen(true); setActive(-1); }} className={`inline-flex h-7 w-7 items-center justify-center ${PRESS} ${query ? "opacity-100" : "pointer-events-none opacity-0"}`} style={{ color: PURPLE }}>{I.close}</button>
+                <button type="button" aria-label={ui.clear} onClick={() => { setQuery(""); inputRef.current?.focus(); setListOpen(true); setActive(-1); }} className={`inline-flex h-7 w-7 items-center justify-center ${PRESS} ${query ? "opacity-100" : "pointer-events-none opacity-0"}`} style={{ color: PURPLE }}>{I.close}</button>
               </div>
               <div id="route-country-results" role="listbox" hidden={!listOpen}
                 className="absolute inset-x-0 top-full z-20 mt-2 max-h-72 origin-top overflow-auto bg-white py-1 shadow-[0_24px_48px_-16px_rgba(4,4,43,0.28)] ring-1 ring-[#ecebf8] transition-[opacity,transform] duration-150 ease-out [@starting-style]:scale-[0.98] [@starting-style]:opacity-0">
                 {filtered.length ? filtered.map((c, i) => (
                   <button key={c.id} id={`country-result-${i}`} type="button" role="option" aria-selected={i === active} onClick={() => chooseCountry(c.id)}
                     className="group flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm [@media(hover:hover)]:hover:bg-[#f3f2fd]" style={{ color: INK, background: i === active ? "#f1efff" : undefined }}>
-                    <span className="flex items-center gap-3"><span aria-hidden="true" className="text-base">{engine.flag(c.id)}</span>{L(c.label)}</span>
+                    <span className="flex items-center gap-3"><span aria-hidden="true" className="text-base">{engine.flag(c.id)}</span>{countryName(c)}</span>
                     <span className="opacity-40 transition-opacity duration-150 group-hover:opacity-100" style={{ color: PURPLE }}>{I.arrowUR}</span>
                   </button>
-                )) : <p className="px-4 py-3 text-sm" style={{ color: "#686879" }}>No matching country</p>}
+                )) : <p className="px-4 py-3 text-sm" style={{ color: "#686879" }}>{ui.noMatch}</p>}
               </div>
               <p data-caption className="mt-2 text-[12px] leading-5" style={{ color: "#6f6e88" }}>{A(caption)}</p>
             </div>
             <label className="block w-full md:w-72 lg:w-full">
-              <span className={LABEL} style={{ color: "#686879" }}>Choose a corridor</span>
+              <span className={LABEL} style={{ color: "#686879" }}>{ui.corridor}</span>
               <span className="relative mt-2 block">
                 <select id="route-family" value={route.id} onChange={(e) => selectRoute(e.target.value)} className={`${FIELD} pr-10`} style={{ color: INK }}>
                   {engine.families.filter((f) => f.mode === route.mode).map((f) => <option key={f.id} value={f.id}>{L(f.label)}</option>)}
@@ -687,21 +711,21 @@ export default function Routes() {
             <div className="w-full">
               <button type="button" aria-expanded={regionsOpen} aria-controls="route-regions" onClick={() => setRegionsOpen((o) => !o)}
                 className="inline-flex items-center gap-2 py-1 outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-                <span className={LABEL} style={{ color: INK }}>Browse regions & corridors</span>
+                <span className={LABEL} style={{ color: INK }}>{ui.browse}</span>
                 <span className={`transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${regionsOpen ? "rotate-180" : ""}`} style={{ color: PURPLE }}>{I.caret}</span>
               </button>
               {/* grid-rows 0fr→1fr animates to the content's natural height */}
               <div id="route-regions" inert={!regionsOpen}
                 className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${regionsOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
                 <div className="overflow-hidden">
-                  <div role="group" aria-label="Select a country or region" className={`flex flex-wrap gap-1.5 pt-3 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${regionsOpen ? "translate-y-0" : "-translate-y-2"}`}>
+                  <div role="group" aria-label={ui.selectRegion} className={`flex flex-wrap gap-1.5 pt-3 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${regionsOpen ? "translate-y-0" : "-translate-y-2"}`}>
                     {regionButtons.map((r) => {
                       const on = r.id === region;
                       return (
                         <button key={r.id} type="button" aria-pressed={on} onClick={() => { selectRegion(r.id); scrollToMap(); }}
                           className={`h-9 px-3.5 text-[13px] ${PRESS} ${on ? "font-semibold" : "ring-1 ring-inset ring-[#e9e7f7] [@media(hover:hover)]:hover:bg-[#ecebfc]"}`}
                           style={on ? { background: INK, color: "#fff" } : { background: "#f6f5fc", color: "#4b4b66" }}>
-                          {L(r.label)}{r.transit && route.mode !== "air" ? <small className="ml-1 opacity-60">Transit</small> : null}
+                          {L(r.label)}{r.transit && route.mode !== "air" ? <small className="ml-1 opacity-60">{ui.transit}</small> : null}
                         </button>
                       );
                     })}
@@ -712,7 +736,7 @@ export default function Routes() {
             {route.mode === "air" && (
               <div className="flex items-center gap-3 px-4 py-2.5" style={{ background: INK, ...chamfer(12, "br") }}>
                 <span style={{ color: LIME }}><IconPlane className="h-5 w-5" /></span>
-                <div><strong className="wf-sub block text-[10px]" style={{ color: "#fff" }}>Worldwide coverage</strong><span className="text-xs" style={{ color: "#c9c5ff" }}>To and from Georgia</span></div>
+                <div><strong className="wf-sub block text-[10px]" style={{ color: "#fff" }}>{ui.worldwide}</strong><span className="text-xs" style={{ color: "#c9c5ff" }}>{ui.toFrom}</span></div>
               </div>
             )}
           </div>
@@ -731,7 +755,7 @@ export default function Routes() {
             <svg ref={svgRef} viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet" className="absolute inset-0 h-full w-full" role="group" aria-label={`${L(route.title)}. ${route.stops.map((s) => L(s.name)).join(" → ")}. ${COPY.note}`}>
                   <rect x={-6000} y={-4000} width={13000} height={9000} fill="#f8f7ff" />
                   <path d={GRATICULE} fill="none" stroke="#e8e5fb" strokeWidth={1} vectorEffect="non-scaling-stroke" />
-                  <Countries shapes={shapes} state={countryState} />
+                  <Countries shapes={shapesL} state={countryState} />
                   {route.mode === "air" && (
                     <g fill="none" aria-hidden="true">
                       {airCoverage.map((l, i) => (
@@ -750,7 +774,7 @@ export default function Routes() {
                     const last = i === route.stops.length - 1, wh = s.kind === "warehouse";
                     const current = i === legIndex || i === legIndex + 1;
                     return (
-                      <g key={route.id + "s" + i} ref={(el) => setStopRef(i, "g", el)} data-stop tabIndex={0} aria-label={`${STOP_LABEL[stopType(route, i)]} · ${L(s.name)}`}
+                      <g key={route.id + "s" + i} ref={(el) => setStopRef(i, "g", el)} data-stop tabIndex={0} aria-label={`${STOP_L[stopType(route, i)]} · ${L(s.name)}`}
                         onPointerEnter={() => showTip(i)} onPointerLeave={(e) => { if (e.pointerType === "mouse") setTip(null); }} onClick={() => showTip(i)}
                         onFocus={() => showTip(i)} onBlur={() => setTip(null)} style={{ cursor: "default" }}>
                         <path ref={(el) => setStopRef(i, "leader", el)} fill="none" stroke={INK} strokeOpacity={0.5} vectorEffect="non-scaling-stroke" />
@@ -787,7 +811,7 @@ export default function Routes() {
                   </g>
                   {engine.regions.map((r) => {
                     const sel = !route.country && r.id === region;
-                    const lines = r.id === "uae" ? ["United Arab", "Emirates"] : [L(r.label)];
+                    const lines = r.id === "uae" ? ui.uae : [L(r.label)];
                     const w = Math.max(47, Math.max(...lines.map((v) => v.length)) * 6.2 + 22), h = lines.length > 1 ? 37 : 27;
                     return (
                       <g key={r.id} ref={(el) => setLabelRef(r.id, "g", el)} aria-hidden="true" style={{ display: "none" }}>
@@ -809,11 +833,11 @@ export default function Routes() {
             return (
               <div role="tooltip" className="pointer-events-none absolute z-30 w-max max-w-[260px] -translate-x-1/2 -translate-y-full px-3.5 py-2.5 shadow-[0_12px_28px_-10px_rgba(4,4,43,0.45)] transition-[opacity,transform] duration-150 ease-out [@starting-style]:translate-y-[calc(-100%+4px)] [@starting-style]:opacity-0"
                 style={{ left: tip.left, top: tip.top - 10, background: INK, color: "#fff" }}>
-                <span className="block text-[10px] font-semibold uppercase tracking-[0.06em]" style={{ color: LIME }}>{STOP_LABEL[t]}</span>
+                <span className="block text-[10px] font-semibold uppercase tracking-[0.06em]" style={{ color: LIME }}>{STOP_L[t]}</span>
                 <strong className="mt-0.5 block text-[13px] font-semibold leading-snug">{L(s.name)}</strong>
-                {s.kind && <span className="block text-[11px]" style={{ color: "#c9c5ff" }}>{COPY[s.kind]}</span>}
+                {s.kind && <span className="block text-[11px]" style={{ color: "#c9c5ff" }}>{COPY_L[s.kind]}</span>}
                 <span className="mt-1 flex items-center gap-1.5 text-[11px]" style={{ color: "#c9c5ff" }}>
-                  {next ? <>{modeIcon(next.mode, "h-3.5 w-3.5")}{COPY[next.mode]} {A("→ " + first(next.to))}</> : route.options.direction === "export" ? "Arrival" : "Final destination"}
+                  {next ? <>{modeIcon(next.mode, "h-3.5 w-3.5")}{COPY_L[next.mode]} {A("→ " + first(next.to))}</> : route.options.direction === "export" ? ui.arrival : ui.finalDest}
                 </span>
                 <span aria-hidden="true" className="absolute left-1/2 top-full h-2 w-2 -translate-x-1/2 -translate-y-1 rotate-45" style={{ background: INK }} />
               </div>
@@ -829,7 +853,7 @@ export default function Routes() {
               <div className="relative flex items-center gap-3 bg-white/90 px-4 py-3 backdrop-blur" style={chamfer(14, "br")}>
                 <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center" style={{ background: INK, color: LIME }}>{modeIcon(leg.mode, "h-5 w-5")}</span>
                 <div className="min-w-0 flex-1">
-                  <p className={LABEL} style={{ color: "#686879" }}>Route preview</p>
+                  <p className={LABEL} style={{ color: "#686879" }}>{ui.preview}</p>
                   <strong data-leg-name className="mt-0.5 block truncate text-sm font-semibold" style={{ color: INK }}>{first(leg.from)} - {first(leg.to)}</strong>
                 </div>
                 <span className="text-xs tabular-nums" style={{ color: "#4b4b66" }}><b style={{ color: INK }}>{String(legIndex + 1).padStart(2, "0")}</b> / {String(route.legs.length).padStart(2, "0")}</span>
@@ -838,7 +862,7 @@ export default function Routes() {
             </div>
             {warehouses.length > 0 && (
               <div className="flex flex-wrap items-center gap-3 px-1">
-                <span className={LABEL} style={{ color: "#686879" }}>Consolidation stops</span>
+                <span className={LABEL} style={{ color: "#686879" }}>{ui.consolidation}</span>
                 {warehouses.map(({ s, i }) => (
                   <button key={i} type="button" onClick={() => showTip(i)} onPointerEnter={() => showTip(i)} onPointerLeave={(e) => { if (e.pointerType === "mouse") setTip(null); }}
                     className={`inline-flex items-center gap-2 bg-white px-3 py-2 text-xs font-semibold ${PRESS} ${SURFACE}`} style={{ color: INK, ...chamfer(8, "br") }}>

@@ -1,10 +1,10 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
+import { Link, useLang } from "@/lib/i18n-client";
 import { motion, useReducedMotion } from "motion/react";
 import { chamfer } from "@/components/brand/design-system";
-import { SERVICES } from "./Services";
+import { SERVICES, useServices } from "./Services";
 
 /* /services: every service as a card in a grid (the home page keeps the accordion).
    Card = hairline-framed white tile with the brand's cut corner; a square service photo (left from sm up, on top on phones) plays its
@@ -13,6 +13,14 @@ import { SERVICES } from "./Services";
 const NAVY = "#04042b";
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 // the /services page copy per service (the home accordion shows only the first sentence, SERVICES.text)
+const COPY_KA: Record<string, string> = {
+  road: "გადაზიდეთ სრული ან ნაკრები ტვირთები რეგიონულ და საერთაშორისო საავტომობილო მარშრუტებზე. ჩვენ ვმართავთ მარშრუტის შედგენის, ტრანსპორტირების დაგეგმვის და მიწოდების დეტალებს და გთავაზობთ როგორც სრული (FTL) ისე ნაკრები ტვირთის (LTL) გადაზიდვის შესაძლებლობებს.",
+  sea: "გადაზიდეთ სრული კონტეინერები ან მცირე, ნაკრები ტვირთები განსაზღვრული საზღვაო მარშრუტებით. ჩვენი გუნდი დაგეხმარებათ გადამზიდავის შერჩევის, პორტში ტვირთის დამუშავებისა და საქართველომდე ან საქართველოდან შემდგომი ტრანსპორტირების კოორდინაციაში.",
+  air: "დროში შეზღუდული, მაღალი ღირებულების ან სასწრაფო ტვირთისთვის საჰაერო გადაზიდვა ტრანზიტის დროის შემცირების შესაძლებლობას იძლევა. ჩვენ ვადგენთ გადაზიდვის დეტალებს და უზრუნველვყოფთ ტვირთის დანიშნულების ადგილამდე საჰაერო გზით გაგზავნას ხელმისაწვდომი სერვისების მეშვეობით.",
+  rail: "შერჩეულ სავაჭრო მარშრუტებზე სარკინიგზო გადაზიდვა ტრანზიტის დროსა და ხარჯებს შორის ოპტიმალურ ბალანსს გვთავაზობს. ჩვენ ვგეგმავთ საკონტეინერო ტვირთების გადაადგილებას და ვადგენთ საჭირო ტრანსფერებისა და სხვა სატრანსპორტო კავშირების საჭიროებას.",
+  warehouse: "ჩვენ უზრუნველვყოფთ ტვირთის მოწესრიგებულად შენახვას ტრანსპორტირების ეტაპებს შორის. თქვენი გადაზიდვის საჭიროებების შესაბამისად, დაგეხმარებით ტვირთის მიღების, დროებით დასაწყობებისა და შემდგომი განაწილების კოორდინაციაში.",
+  customs: "მოემზადეთ საბაჟო პროცედურებისთვის - ჩვენ დაგეხმარებით დეკლარაციებისა და საჭირო სატრანსპორტო დოკუმენტების მომზადებაში, რათა ყველა საბუთი, რომელიც საქართველოში შემოსულ ან საქართველოდან გასულ ტვირთს ეხება, იყოს შესაბამისობაში მოთხოვნებთან.",
+};
 const COPY: Record<string, string> = {
   road: "Move full or partial loads across regional and international road networks. We coordinate the route, transport planning and delivery details, with options for full truckload (FTL) and groupage (LTL) shipments.",
   sea: "Ship full containers or smaller consolidated loads through established ocean routes. Our team helps coordinate carrier options, port handling and onward transport to or from Georgia.",
@@ -32,6 +40,7 @@ function Card({ s, index }: { s: (typeof SERVICES)[number]; index: number }) {
     void v.play().catch(() => {});
   };
   const stop = () => { const v = video.current; if (v) { v.pause(); v.currentTime = 0; } };
+  const ka = useLang() === "ka";
 
   return (
     <motion.li
@@ -60,10 +69,10 @@ function Card({ s, index }: { s: (typeof SERVICES)[number]; index: number }) {
 
         <div className="flex flex-1 flex-col p-6 md:p-8">
           <h2 className="wf-head text-2xl md:text-[1.7rem]" style={{ color: NAVY }}>{s.title}</h2>
-          <p className="mt-3 text-[15px] leading-7 text-[#4b4b66]">{COPY[s.media] ?? s.text}</p>
+          <p className="mt-3 text-[15px] leading-7 text-[#4b4b66]">{(ka ? COPY_KA : COPY)[s.media] ?? s.text}</p>
           <Link href="/contact#quote"
             className="wf-sub mt-auto inline-flex items-center gap-2 pt-6 text-[12px] font-bold text-brand-500 transition-colors hover:text-[#04042b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500">
-            Request a Quote
+            {ka ? "შეთავაზების მოთხოვნა" : "Request a Quote"}
             <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:translate-x-1" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </Link>
         </div>
@@ -73,10 +82,11 @@ function Card({ s, index }: { s: (typeof SERVICES)[number]; index: number }) {
 }
 
 export default function ServicesGrid() {
+  const services = useServices();
   return (
-    <section aria-label="Services" className="bg-white pb-20 md:pb-28">
+    <section aria-label={useLang() === "ka" ? "სერვისები" : "Services"} className="bg-white pb-20 md:pb-28">
       <ul className="mx-auto grid max-w-[1600px] gap-5 px-6 md:px-10 xl:grid-cols-2 lg:gap-6 lg:px-16">
-        {SERVICES.map((s, i) => <Card key={s.media} s={s} index={i} />)}
+        {services.map((s, i) => <Card key={s.media} s={s} index={i} />)}
       </ul>
     </section>
   );

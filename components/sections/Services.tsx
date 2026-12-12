@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { Button, IconArrow, Reveal, WMark } from "@/components/brand/design-system";
+import { useLang } from "@/lib/i18n-client";
 
 // Services and copy as on weforward.ge. `media` = clip in /assets/services (sources: videos/services, 1-6 in this order).
 // Shared with the /services grid.
@@ -14,6 +15,20 @@ export const SERVICES = [
   { title: "Warehousing", text: "Keep goods organized between transport stages with storage and handling support.", media: "warehouse" },
   { title: "Customs brokerage", text: "Prepare for customs clearance with support on declarations and required shipping documents.", media: "customs" },
 ];
+// Georgian title and short text per service (keyed by media)
+const SERVICES_KA: Record<string, { title: string; text: string }> = {
+  road: { title: "საავტომობილო გადაზიდვა", text: "სრული ან ნაკრები ტვირთების გადაზიდვა რეგიონულ და საერთაშორისო საავტომობილო ქსელებში." },
+  sea: { title: "საზღვაო გადაზიდვა", text: "სრული კონტეინერების ან მცირე, ნაკრები ტვირთების გადაზიდვა საზღვაო გზით დამკვიდრებული მარშრუტების მეშვეობით." },
+  air: { title: "საჰაერო გადაზიდვა", text: "დროში შეზღუდული, მაღალი ღირებულების ან სასწრაფო ტვირთების გადაზიდვა საჰაერო გზით." },
+  rail: { title: "სარკინიგზო გადაზიდვა", text: "ტრანზიტის დროისა და ხარჯებს შორის პრაქტიკული ბალანსის მიზნით, შერჩეულ სავაჭრო მარშრუტებზე სარკინიგზო გადაზიდვა." },
+  warehouse: { title: "სასაწყობე მომსახურება", text: "სატრანსპორტო ეტაპებს შორის ტვირთის მოწესრიგებულად მართვა და დამუშავების სერვისები." },
+  customs: { title: "საბაჟო მომსახურება", text: "საბაჟო გაფორმებისთვის საჭირო დეკლარაციებისა და სატრანსპორტო დოკუმენტების მომზადება." },
+};
+/** SERVICES in the current language. */
+export function useServices() {
+  const lang = useLang();
+  return lang === "ka" ? SERVICES.map((s) => ({ ...s, ...SERVICES_KA[s.media] })) : SERVICES;
+}
 const EASE = [0.45, 0, 0.15, 1] as const;
 const NAVY = "#04042b";
 const ADVANCE_S = 7; // auto-advance: seconds per service while the section is on screen
@@ -23,7 +38,7 @@ const LIME = "#d5f476";
 const BAND = "polygon(0 0, 58% 0, 100% 24%, 100% 100%, 0 100%)";
 
 /** Brand card frame (as in the brand guidelines): white W mark, lime band carrying the uppercase title. */
-function CardChrome({ title, reduce }: { title: string; reduce: boolean }) {
+function CardChrome({ title, reduce, ka }: { title: string; reduce: boolean; ka: boolean }) {
   return (
     <>
       <div aria-hidden="true" className="absolute inset-x-0 top-0 z-10 h-40 bg-[linear-gradient(to_bottom,rgba(4,4,43,0.35),rgba(4,4,43,0))]" />
@@ -33,7 +48,7 @@ function CardChrome({ title, reduce }: { title: string; reduce: boolean }) {
           {/* Mask = one line box; old title leaves first, then the new one rises in (never both visible). */}
           <div data-title-mask className="overflow-hidden py-1">
             <AnimatePresence mode="wait" initial={false}>
-              <motion.p key={title} aria-hidden="true" className="wf-head text-[clamp(1.6rem,2.8vw,3rem)] leading-[0.95]" style={{ color: NAVY }}
+              <motion.p key={title} aria-hidden="true" className={`wf-head leading-[0.95] ${ka ? "text-[clamp(1.05rem,1.85vw,2rem)]" : "text-[clamp(1.6rem,2.8vw,3rem)]"}`} style={{ color: NAVY }}
                 initial={reduce ? false : { y: "115%" }}
                 animate={{ y: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } }}
                 exit={reduce ? undefined : { y: "-115%", transition: { duration: 0.25, ease: [0.7, 0, 0.84, 0] } }}>
@@ -91,6 +106,8 @@ function useNear(ref: React.RefObject<HTMLElement | null>, margin = "800px") {
  *  A line on the open item fills over ADVANCE_S seconds, then the next one opens; clicking any item opens it
  *  and restarts the timer. The brand card on the right crossfades to that service's clip. */
 export default function Services() {
+  const lang = useLang();
+  const services = useServices();
   const [active, setActive] = useState(0);
   const reduce = !!useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
@@ -103,12 +120,12 @@ export default function Services() {
     <section ref={sectionRef} id="services" aria-labelledby="services-title" className="bg-white py-16 md:py-24">
       <div className="mx-auto grid max-w-[1600px] items-start gap-12 px-6 md:px-10 lg:grid-cols-2 lg:gap-14 lg:px-16">
         <div className="lg:order-1">
-          <Reveal id="services-head"><h2 id="services-title" className="wf-head text-4xl md:text-6xl" style={{ color: NAVY }}>Services</h2></Reveal>
+          <Reveal id="services-head"><h2 id="services-title" className="wf-head text-4xl md:text-6xl" style={{ color: NAVY }}>{lang === "ka" ? "სერვისები" : "Services"}</h2></Reveal>
           <ul className="mt-10 border-b border-[#e7e6f0]">
-            {SERVICES.map((s, i) => {
+            {services.map((s, i) => {
               const on = i === active;
               return (
-                <li key={s.title} className="relative border-t border-[#e7e6f0]">
+                <li key={s.media} className="relative border-t border-[#e7e6f0]">
                   {/* progress line on the open item's top border */}
                   {on && (
                     <motion.span key={`p${active}-${auto}`} aria-hidden="true" className="absolute inset-x-0 -top-px h-0.5 origin-left bg-brand-500"
@@ -132,13 +149,13 @@ export default function Services() {
               );
             })}
           </ul>
-          <div className="mt-10"><Button id="services-all" href="/services" variant="purple">Explore All Services <IconArrow /></Button></div>
+          <div className="mt-10"><Button id="services-all" href="/services" variant="purple">{lang === "ka" ? "ყველა სერვისის ნახვა" : "Explore All Services"} <IconArrow /></Button></div>
         </div>
         <div className="relative order-first aspect-square w-full overflow-hidden bg-[#0b0b1f] lg:order-2">{/* square like the clips: nothing cropped */}
-          {SERVICES.map((sv, i) => {
+          {services.map((sv, i) => {
             const on = i === active;
             return (
-              <motion.div key={sv.title} className="absolute inset-0" initial={false} style={{ zIndex: on ? 2 : 1 }}
+              <motion.div key={sv.media} className="absolute inset-0" initial={false} style={{ zIndex: on ? 2 : 1 }}
                 animate={{ opacity: on ? 1 : 0, scale: on ? 1 : 1.06 }}
                 transition={reduce ? { duration: 0 } : on
                   ? { opacity: { duration: 0.9, ease: EASE }, scale: { duration: 1.6, ease: EASE } }
@@ -147,7 +164,7 @@ export default function Services() {
               </motion.div>
             );
           })}
-          <CardChrome title={SERVICES[active].title} reduce={reduce} />
+          <CardChrome title={services[active].title} reduce={reduce} ka={lang === "ka"} />
         </div>
       </div>
     </section>

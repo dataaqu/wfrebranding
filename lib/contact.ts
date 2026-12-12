@@ -2,7 +2,7 @@
 
 export const EMAIL = "sales@weforward.ge";
 export const PHONES: [string, string][] = [["+995 591 32 12 92", "tel:+995591321292"], ["+995 593 18 81 98", "tel:+995593188198"]];
-export const ADDRESS = { label: "Tbilisi, G. Kartozia #8", href: "https://maps.app.goo.gl/CgzwPiYwyA9986ta9", mapQuery: "G. Kartozia St 8, Tbilisi, Georgia" };
+export const ADDRESS = { label: "Tbilisi, G. Kartozia #8", labelKa: "თბილისი, გ. ქართოზიას ქ. #8", href: "https://maps.app.goo.gl/CgzwPiYwyA9986ta9", mapQuery: "G. Kartozia St 8, Tbilisi, Georgia" };
 
 export const CONTACT: [string, string][] = [[EMAIL, `mailto:${EMAIL}`], ...PHONES, [ADDRESS.label, ADDRESS.href]];
 // TODO: Instagram URL not published on weforward.ge yet — set it here.

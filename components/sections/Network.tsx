@@ -1,6 +1,7 @@
 "use client";
 
 import { Reveal, chamfer } from "@/components/brand/design-system";
+import { useT } from "@/lib/i18n-client";
 
 // Logos as published on weforward.ge (memberships + carriers), shown in their own colours.
 // The files carry a white background, so every logo sits on a white tile. `h` evens out visual weight:
@@ -48,27 +49,31 @@ function GroupTitle({ children }: { children: string }) {
   );
 }
 
-// home uses this text; /about passes its own
-const INTRO = "International shipping depends on reliable connections. Our memberships and carrier relationships help us coordinate routes, capacity and local handling across major trade lanes.";
+// home uses this intro; /about passes its own
+const T = {
+  en: { title: "A global network behind every shipment", intro: "International shipping depends on reliable connections. Our memberships and carrier relationships help us coordinate routes, capacity and local handling across major trade lanes.", members: "Network Memberships", carriers: "Global Carrier Partners" },
+  ka: { title: "თითოეული გადაზიდვის მიღმა არსებული გლობალური ქსელები", intro: "საერთაშორისო გადაზიდვების განხორციელება სანდო კავშირებზეა დამოკიდებული. წევრობა პროფესიულ ქსელებში და საერთაშორისო გადამზიდავებთან თანამშრომლობა გვეხმარება ძირითადი სავაჭრო მარშრუტების, ტვირთამწეობისა და ადგილობრივი მომსახურების კოორდინაციაში.", members: "ქსელების წევრობა", carriers: "გლობალური გადამზიდავი პარტნიორები" },
+};
 
-export default function Network({ intro = INTRO }: { intro?: string }) {
+export default function Network({ intro }: { intro?: string }) {
+  const t = useT(T);
   return (
     <section id="network" aria-labelledby="network-title" className="overflow-hidden bg-white pb-16 pt-8 md:pb-24 md:pt-12">
       <div className="mx-auto max-w-[1600px] px-6 md:px-10 lg:px-16">
         <Reveal id="network-head" className="mx-auto max-w-5xl text-center">
-          <h2 id="network-title" className="wf-head text-balance text-4xl leading-[1.05] md:text-5xl" style={{ color: NAVY }}>A global network behind every shipment</h2>
-          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#4b4b66] md:text-lg">{intro}</p>
+          <h2 id="network-title" className="wf-head text-balance text-4xl leading-[1.05] md:text-5xl" style={{ color: NAVY }}>{t.title}</h2>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-7 text-[#4b4b66] md:text-lg">{intro ?? t.intro}</p>
         </Reveal>
 
         <div className="mt-10 md:mt-12">
-          <GroupTitle>Network Memberships</GroupTitle>
+          <GroupTitle>{t.members}</GroupTitle>
           <ul className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 md:gap-4 lg:grid-cols-5">
             {MEMBERSHIPS.map((m) => <li key={m.src}><Tile logo={m} className="h-32 md:h-40" /></li>)}
           </ul>
         </div>
 
         <div className="mt-14 md:mt-16">
-          <GroupTitle>Global Carrier Partners</GroupTitle>
+          <GroupTitle>{t.carriers}</GroupTitle>
         </div>
       </div>
 

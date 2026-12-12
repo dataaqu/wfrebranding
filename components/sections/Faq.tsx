@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Reveal } from "@/components/brand/design-system";
+import { useLang } from "@/lib/i18n-client";
 
 // FAQ copy as supplied by the client. No prices, transit times or volumes: those are confirmed per shipment.
 const NAVY = "#04042b", PURPLE = "#644ff2";
@@ -16,7 +17,7 @@ const FAQ = [
   },
   {
     q: "Where can you ship from?",
-    a: "We coordinate shipments from a range of international origins, including routes across Europe, China and other markets. Share your origin and destination so our team can confirm the available route.",
+    a: "We arrange shipments from anywhere in the world except Russia, Belarus, and Iran. Share the origin and destination, and our team will provide available route options.",
   },
   {
     q: "Do you handle customs clearance?",
@@ -32,18 +33,46 @@ const FAQ = [
   },
 ];
 
+const FAQ_KA = [
+  {
+    q: "ტრანსპორტირების რომელ სახეობებს მოიცავს თქვენი მომსახურება?",
+    a: "ჩვენ ვაორგანიზებთ საავტომობილო, საზღვაო, საჰაერო და სარკინიგზო გადაზიდვებს, ასევე გთავაზობთ სასაწყობე და საბაჟო მომსახურებას. ჩვენი გუნდი თქვენი ტვირთის, მარშრუტისა და ვადების გათვალისწინებით, შესაბამის შეთავაზებას მოგიმზადებთ.",
+  },
+  {
+    q: "შემიძლია თუ არა სრულ სატვირთო მანქანაზე ან კონტეინერზე ნაკლები მოცულობის ტვირთის გაგზავნა?",
+    a: "დიახ, მცირე ტვირთებისთვის, რომლებსაც არ სჭირდება სრული სატვირთო მანქანა ან კონტეინერი, შეგვიძლია შემოგთავაზოთ ნაკრები ტვირთის გადაზიდვის სერვისი. მოგვაწოდეთ ინფორმაცია ტვირთისა და მარშრუტის შესახებ და ჩვენ შეგირჩევთ ხელმისაწვდომ ვარიანტებს.",
+  },
+  {
+    q: "რომელი ქვეყნებიდან ახორციელებთ ტვირთის გადაზიდვას?",
+    a: "ჩვენ ვახორციელებთ გადაზიდვებს მსოფლიოს ნებისმიერი ქვეყნიდან, გარდა რუსეთის, ბელარუსიისა და ირანისა. მოგვაწოდეთ გამგზავრებისა და დანიშნულების ადგილები და ჩვენი გუნდი შემოგთავაზებთ ხელმისაწვდომი მარშრუტების ვარიანტებს.",
+  },
+  {
+    q: "საბაჟო გაფორმებასაც ახორციელებთ?",
+    a: "დიახ, ჩვენ გთავაზობთ საბაჟო წარმომადგენლობით მომსახურებას და გეხმარებით საქართველოში შემოსული ან საქართველოდან გასული ტვირთების დოკუმენტაციისა და საბაჟო გაფორმების პროცესების კოორდინაციაში.",
+  },
+  {
+    q: "როგორ შემიძლია ვადევნო თვალი ჩემს ტვირთს?",
+    a: "გადადით გვერდზე „ტვირთის თრექინგი“, საიდანაც შეძლებთ თქვენი გადაზიდვის ოფიციალურ სათრექინგო სერვისზე გადასვლას. საძიებლად დაგჭირდებათ გადაზიდვის დოკუმენტებში მითითებული შესაბამისი ნომერი, მაგალითად, კონტეინერის, ავიაზედნადების, გემის ან რეისის ნომერი.",
+  },
+  {
+    q: "როგორ მივიღო ფასის შეთავაზება?",
+    a: "შეავსეთ ფასის შეთავაზების ფორმა საკონტაქტო მონაცემებით, გამგზავრებისა და დანიშნულების ადგილებით, ტვირთის აღწერითა და სასურველი ვადებით. ჩვენი გუნდი გაეცნობა ინფორმაციას და შემოგთავაზებთ შესაბამის მარშრუტსა და ფასს.",
+  },
+];
+
 export default function Faq() {
   const [open, setOpen] = useState<number | null>(0);
+  const ka = useLang() === "ka";
   return (
     <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-white px-6 pb-32 pt-10 md:px-10 lg:px-16">{/* scroll-mt: anchor jumps land below the fixed header */}
       <div className="mx-auto max-w-[1472px]">
         <Reveal id="faq-head" className="flex flex-wrap items-end gap-x-5 gap-y-2">
-          <h2 id="faq-title" className="wf-head text-4xl leading-none md:text-6xl" style={{ color: NAVY }}>Questions? We’ve got answers.</h2>
+          <h2 id="faq-title" className="wf-head text-4xl leading-none md:text-6xl" style={{ color: NAVY }}>{ka ? "გაქვთ შეკითხვები? ჩვენ გვაქვს პასუხები." : "Questions? We’ve got answers."}</h2>
           <span className="wf-sub mb-1 text-[11px] font-bold tracking-[0.16em] text-[#8a89a6]">( FAQ )</span>
         </Reveal>
 
         <ul className="mt-12 border-b-2 md:mt-16" style={{ borderColor: NAVY }}>
-          {FAQ.map((item, i) => {
+          {(ka ? FAQ_KA : FAQ).map((item, i) => {
             const on = open === i;
             return (
               <li key={item.q} className="border-t-2" style={{ borderColor: NAVY }}>

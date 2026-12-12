@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useEffect, useRef } from "react";
+import NextLink from "next/link";
+import { Link, useLang } from "@/lib/i18n-client";
+import { localize, pageName, stripLang } from "@/lib/i18n";
 import { usePathname } from "next/navigation";
 import { useReducedMotion } from "motion/react";
 import { animate, createAnimatable, cubicBezier, utils } from "animejs";
 import { Button, IconArrow, LogoHorizontal, chamfer } from "@/components/brand/design-system";
+
+const LANG_ITEMS = [{ code: "en", name: "EN" }, { code: "ka", name: "KA" }] as const;
 
 // Main navigation; `children` open in a dropdown under their parent (hover or keyboard focus).
 type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
@@ -24,11 +28,11 @@ export const NAV: NavItem[] = [
  *  change and would not move, so scroll to the section ourselves. */
 function sameHash(e: React.MouseEvent, href: string) {
   const [path, hash] = href.split("#");
-  if (!hash || path !== location.pathname) return;
+  if (!hash || path !== stripLang(location.pathname)) return;
   const el = document.getElementById(hash);
   if (!el) return;
   e.preventDefault();
-  history.replaceState(history.state, "", href);
+  history.replaceState(history.state, "", `${location.pathname}#${hash}`);
   el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 }
 const SHADOW = { textShadow: "0 1px 10px rgba(4,4,43,0.45)" };
@@ -39,8 +43,8 @@ const SHADOW = { textShadow: "0 1px 10px rgba(4,4,43,0.45)" };
  *  centre of the hovered item with a slight overshoot and fades out where it is when the pointer leaves. */
 export default function Header({ solid: alwaysSolid = false }: { solid?: boolean }) {
   const reduce = useReducedMotion();
-  const pathname = usePathname();
-  const [lang, setLang] = useState("EN");
+  const pathname = stripLang(usePathname());
+  const lang = useLang();
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const navDot = useRef<HTMLSpanElement>(null);
@@ -100,15 +104,18 @@ export default function Header({ solid: alwaysSolid = false }: { solid?: boolean
       {!alwaysSolid && <div aria-hidden="true" className="wf-header-scrim pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, rgba(4,4,43,0.75) 0%, rgba(4,4,43,0.45) 50%, rgba(4,4,43,0) 100%)" }} />}
       <div aria-hidden="true" className="wf-header-bg absolute inset-0" style={{ background: "#04042b", opacity: alwaysSolid ? 1 : 0 }} />
       <div className="relative mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-5 md:gap-6 md:px-10 lg:gap-4 lg:px-6 xl:gap-6 xl:px-16">{/* tighter at 1024–1279 so six nav items + CTA fit */}
-        <Link href="/" aria-label="WEFORWARD home"><span className="md:hidden"><LogoHorizontal size="sm" wordColor="#ffffff" /></span><span className="hidden md:inline-flex"><LogoHorizontal size="md" wordColor="#ffffff" /></span></Link>
-        <nav ref={navRef} aria-label="Main" className="relative hidden items-center gap-3.5 py-4 lg:flex xl:gap-8" style={SHADOW}>
+        <Link href="/" aria-label={lang === "ka" ? "WEFORWARD - მთავარი" : "WEFORWARD home"}>{lang === "ka"
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src="/assets/logos/logo-header-ka.webp" alt="" width={612} height={120} className="h-8 w-auto md:h-10" />
+          : <><span className="md:hidden"><LogoHorizontal size="sm" wordColor="#ffffff" /></span><span className="hidden md:inline-flex"><LogoHorizontal size="md" wordColor="#ffffff" /></span></>}</Link>
+        <nav ref={navRef} aria-label={lang === "ka" ? "მთავარი მენიუ" : "Main"} className="relative hidden items-center gap-3.5 py-4 lg:flex xl:gap-8" style={SHADOW}>
           {NAV.map(({ label, href, children }) => {
             const cls = "wf-sub whitespace-nowrap text-[13px] font-bold transition-colors hover:text-volt-500 xl:text-sm";
-            if (!children) return <Link key={label} href={href} data-nav-item onClick={(e) => sameHash(e, href)} className={cls} style={{ color: "#ffffff" }}>{label}</Link>;
+            if (!children) return <Link key={label} href={href} data-nav-item onClick={(e) => sameHash(e, href)} className={cls} style={{ color: "#ffffff" }}>{pageName(label, lang)}</Link>;
             return (
               <div key={label} className="group/dd relative">
                 <Link href={href} data-nav-item aria-haspopup="true" className={`${cls} inline-flex items-center gap-1.5`} style={{ color: "#ffffff" }}>
-                  {label}
+                  {pageName(label, lang)}
                   <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 transition-transform duration-200 group-hover/dd:rotate-180 group-focus-within/dd:rotate-180" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
                 </Link>
                 {/* pt bridges the gap so the pointer can travel from the label into the panel; the panel stays
@@ -127,7 +134,7 @@ export default function Header({ solid: alwaysSolid = false }: { solid?: boolean
                             className="group/item flex px-4 py-3 transition-colors hover:bg-white/[0.04] focus-visible:bg-white/[0.04] focus-visible:outline-none">
                             <span className={`wf-sub flex items-center text-[13px] font-bold transition-colors group-hover/item:text-volt-500 group-focus-visible/item:text-volt-500 ${here ? "text-volt-500" : "text-white"}`}>
                               <span aria-hidden="true" className={`h-1.5 bg-volt-500 transition-[width,margin] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/item:mr-2.5 group-hover/item:w-1.5 group-focus-visible/item:mr-2.5 group-focus-visible/item:w-1.5 ${here ? "mr-2.5 w-1.5" : "mr-0 w-0"}`} />
-                              {c.label}
+                              {pageName(c.label, lang)}
                             </span>
                           </Link>
                         </li>
@@ -141,18 +148,34 @@ export default function Header({ solid: alwaysSolid = false }: { solid?: boolean
           <span ref={navDot} aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-1.5 w-1.5 bg-volt-500" style={{ opacity: 0 }} />
         </nav>
         <div className="flex items-center gap-3 md:gap-5">
-          <button
-            type="button"
-            data-anim="lang-switch"
-            onClick={() => setLang(lang === "EN" ? "KA" : "EN")}
-            aria-label={`Language: ${lang === "EN" ? "English" : "Georgian"}. Switch to ${lang === "EN" ? "Georgian" : "English"}`}
-            className="wf-sub inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-xs font-bold transition-colors hover:text-volt-500 md:text-sm"
-            style={{ color: "#ffffff", ...SHADOW }}
-          >
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></svg>
-            {lang}
-          </button>
-          <Button id="nav-quote" href="/contact#quote" variant="purple">Get a quote <IconArrow /></Button>
+          {/* language menu: opens on hover (or focus/tap) like Company and offers the other language, same page */}
+          <div className="group/lang relative">
+            <button type="button" data-anim="lang-switch" aria-haspopup="true"
+              aria-label={lang === "en" ? "Language: English" : "ენა: ქართული"}
+              className="wf-sub inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-xs font-bold transition-colors hover:text-volt-500 md:text-sm"
+              style={{ color: "#ffffff", ...SHADOW }}>
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></svg>
+              {lang.toUpperCase()}
+              <svg viewBox="0 0 24 24" className="hidden h-3.5 w-3.5 transition-transform duration-200 group-hover/lang:rotate-180 group-focus-within/lang:rotate-180 md:block" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </button>
+            <div className="pointer-events-none absolute left-1/2 top-full pt-3 opacity-0 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.16,1,0.3,1)] [filter:drop-shadow(0_20px_36px_rgba(4,4,43,0.45))] [transform:translate(-50%,-8px)] group-hover/lang:pointer-events-auto group-hover/lang:opacity-100 group-hover/lang:[transform:translate(-50%,0)] group-focus-within/lang:pointer-events-auto group-focus-within/lang:opacity-100 group-focus-within/lang:[transform:translate(-50%,0)]">
+              <ul className="relative w-[84px] bg-ink-950 p-1.5" style={{ textShadow: "none", ...chamfer(12, "tr") }}>
+                <span aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-volt-500/70" />
+                {LANG_ITEMS.filter((l) => l.code !== lang).map((l) => (
+                  <li key={l.code}>
+                    <NextLink href={localize(pathname, l.code)} hrefLang={l.code} lang={l.code}
+                      className="group/item flex items-center px-3 py-2.5 transition-colors hover:bg-white/[0.04] focus-visible:bg-white/[0.04] focus-visible:outline-none">
+                      <span className="wf-sub flex items-center text-[13px] font-bold text-white transition-colors group-hover/item:text-volt-500 group-focus-visible/item:text-volt-500">
+                        <span aria-hidden="true" className="mr-0 h-1.5 w-0 bg-volt-500 transition-[width,margin] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/item:mr-2.5 group-hover/item:w-1.5" />
+                        {l.name}
+                      </span>
+                    </NextLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <Button id="nav-quote" href="/contact#quote" variant="purple">{lang === "ka" ? <><span className="hidden xl:inline">მიიღეთ შეთავაზება</span><span className="xl:hidden">შეთავაზება</span></> : "Get a quote"} <IconArrow /></Button>{/* short Georgian label below xl, where it would not fit */}
         </div>
       </div>
     </header>

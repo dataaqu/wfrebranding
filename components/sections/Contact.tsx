@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { chamfer, WMark } from "@/components/brand/design-system";
 import dotmap from "@/data/dotmap.json";
+import { useLang } from "@/lib/i18n-client";
 
 // Contact / quote request. Front-end only for now: submit validates and shows a confirmation,
 // nothing is sent until a backend is connected (see onSubmit).
@@ -73,8 +74,22 @@ function DotMap() {
   );
 }
 
+const T = {
+  en: { h1: "Where is your cargo", h2: "heading next?", lead: "Share a few details about your shipment and our team will come back to you with a route and a quote.", badge: "YOU DEAL. WE DELIVER.",
+    thanks: "Thanks", got: "We’ve got your request. Our team will reply to", next: "with next steps.", again: "Send another request",
+    email: "Email", first: "First Name", firstPh: "Enter your first name", last: "Last Name", lastPh: "Enter your last name", company: "Company", optional: "(optional)", companyPh: "Enter your company name",
+    what: "What are you shipping?", whatPh: "For example: 2 pallets of electronics from Shenzhen to Tbilisi, ready in March. Include the origin, destination, approximate weight or dimensions, and any timing requirements.",
+    sending: "Sending…", send: "Send Quote Request" },
+  ka: { h1: "რა არის თქვენი ტვირთის", h2: "შემდეგი გაჩერება?", lead: "გაგვიზიარეთ დეტალები თქვენი ტრანსპორტირების შესახებ და ჩვენი გუნდი დაგიკავშირდებათ შედგენილი მარშრუტითა და შეთავაზებით.", badge: "შენ უკვეთავ. ჩვენ ჩამოგვაქვს.",
+    thanks: "გმადლობთ", got: "თქვენი მოთხოვნა მივიღეთ. ჩვენი გუნდი შემდეგ ნაბიჯებს მოგწერთ მისამართზე", next: "", again: "ახალი მოთხოვნის გაგზავნა",
+    email: "ელ. ფოსტა", first: "სახელი", firstPh: "შეიყვანეთ სახელი", last: "გვარი", lastPh: "შეიყვანეთ გვარი", company: "კომპანია", optional: "(არასავალდებულო)", companyPh: "შეიყვანეთ კომპანიის სახელი",
+    what: "რას გზავნით?", whatPh: "მაგალითად: 2 პალეტი ელექტრონიკა შენჟენიდან თბილისში, მზად იქნება მარტში. მიუთითეთ გამგზავრების და დანიშნულების ადგილი, სავარაუდო წონა ან ზომები და ვადები.",
+    sending: "იგზავნება…", send: "შეთავაზების მოთხოვნა" },
+};
+
 export default function Contact() {
   const reduce = useReducedMotion();
+  const t = T[useLang()];
   const [sent, setSent] = useState<{ first: string; email: string } | null>(null);
   const [flight, setFlight] = useState<{ from: DOMRect; first: string; email: string } | null>(null);
   const planeRef = useRef<HTMLSpanElement>(null);
@@ -106,12 +121,12 @@ export default function Contact() {
           <WMark className="relative h-9 w-auto" color="#ffffff" />
           <div className="relative">
             <h2 id="quote-title" className="text-[clamp(1.9rem,3.2vw,2.75rem)] font-medium leading-[1.08] tracking-tight text-white">
-              Where is your cargo
-              <span className="block" style={{ color: "#a296f7" }}>heading next?</span>
+              {t.h1}
+              <span className="block" style={{ color: "#a296f7" }}>{t.h2}</span>
             </h2>
-            <p className="mx-auto mt-5 max-w-sm text-[15px] leading-7 text-white/75">Share a few details about your shipment and our team will come back to you with a route and a quote.</p>
+            <p className="mx-auto mt-5 max-w-sm text-[15px] leading-7 text-white/75">{t.lead}</p>
           </div>
-          <span className="wf-sub relative px-3 py-1.5 text-[11px] font-bold tracking-[0.16em] text-white ring-1 ring-inset ring-white/40">YOU DEAL. WE DELIVER.</span>
+          <span className="wf-sub relative px-3 py-1.5 text-[11px] font-bold tracking-[0.16em] text-white ring-1 ring-inset ring-white/40">{t.badge}</span>
         </div>
 
         {/* form */}
@@ -123,27 +138,27 @@ export default function Contact() {
                 <span className="grid h-12 w-12 place-items-center" style={{ background: LIME, color: NAVY, ...chamfer(10, "tr") }}>
                   <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                 </span>
-                <h3 className="mt-6 text-2xl font-medium tracking-tight" style={{ color: NAVY }}>Thanks{sent.first ? `, ${sent.first}` : ""}.</h3>
-                <p className="mt-3 max-w-sm text-[15px] leading-7 text-[#4b4b66]">We’ve got your request. Our team will reply to <strong className="font-medium text-[#04042b]">{sent.email}</strong> with next steps.</p>
-                <button type="button" onClick={() => setSent(null)} className="mt-8 text-[13px] font-medium underline decoration-[#c9c5ff] underline-offset-4 hover:decoration-[#644ff2]" style={{ color: PURPLE }}>Send another request</button>
+                <h3 className="mt-6 text-2xl font-medium tracking-tight" style={{ color: NAVY }}>{t.thanks}{sent.first ? `, ${sent.first}` : ""}.</h3>
+                <p className="mt-3 max-w-sm text-[15px] leading-7 text-[#4b4b66]">{t.got} <strong className="font-medium text-[#04042b]">{sent.email}</strong>{t.next ? ` ${t.next}` : "."}</p>
+                <button type="button" onClick={() => setSent(null)} className="mt-8 text-[13px] font-medium underline decoration-[#c9c5ff] underline-offset-4 hover:decoration-[#644ff2]" style={{ color: PURPLE }}>{t.again}</button>
               </motion.div>
             ) : (
               <motion.form key="form" onSubmit={onSubmit} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.25 }}
                 className="grid gap-5 sm:grid-cols-2">
-                <label className="sm:col-span-2"><span className={LABEL}>Email<Req /></span>
+                <label className="sm:col-span-2"><span className={LABEL}>{t.email}<Req /></span>
                   <input name="email" type="email" required autoComplete="email" placeholder="name@company.com" className={FIELD} /></label>
-                <label><span className={LABEL}>First Name<Req /></span>
-                  <input name="first" required autoComplete="given-name" placeholder="Enter your first name" className={FIELD} /></label>
-                <label><span className={LABEL}>Last Name<Req /></span>
-                  <input name="last" required autoComplete="family-name" placeholder="Enter your last name" className={FIELD} /></label>
-                <label className="sm:col-span-2"><span className={LABEL}>Company <span className="font-normal text-[#9a99ad]">(optional)</span></span>
-                  <input name="company" autoComplete="organization" placeholder="Enter your company name" className={FIELD} /></label>
-                <label className="sm:col-span-2"><span className={LABEL}>What are you shipping?</span>
-                  <textarea name="message" rows={4} placeholder="For example: 2 pallets of electronics from Shenzhen to Tbilisi, ready in March. Include the origin, destination, approximate weight or dimensions, and any timing requirements."
+                <label><span className={LABEL}>{t.first}<Req /></span>
+                  <input name="first" required autoComplete="given-name" placeholder={t.firstPh} className={FIELD} /></label>
+                <label><span className={LABEL}>{t.last}<Req /></span>
+                  <input name="last" required autoComplete="family-name" placeholder={t.lastPh} className={FIELD} /></label>
+                <label className="sm:col-span-2"><span className={LABEL}>{t.company} <span className="font-normal text-[#9a99ad]">{t.optional}</span></span>
+                  <input name="company" autoComplete="organization" placeholder={t.companyPh} className={FIELD} /></label>
+                <label className="sm:col-span-2"><span className={LABEL}>{t.what}</span>
+                  <textarea name="message" rows={4} placeholder={t.whatPh}
                     className={`${FIELD} h-auto resize-none py-3 leading-6 max-sm:min-h-48`} /></label>
                 <div className="sm:col-span-2">
                   <button type="submit" disabled={!!flight} className="group flex h-12 w-full items-center justify-center gap-2 text-[14px] font-medium bg-[#04042b] text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#644ff2] active:scale-[0.99]">
-                    {flight ? "Sending…" : "Send Quote Request"}
+                    {flight ? t.sending : t.send}
                     <span ref={planeRef} className={`inline-block h-[18px] w-[18px] transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${flight ? "opacity-0" : ""}`}><PaperPlane className="h-full w-full" /></span>
                   </button>
                 </div>

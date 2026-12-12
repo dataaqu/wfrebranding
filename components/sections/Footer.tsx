@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { CONTACT, SOCIAL } from "@/lib/contact";
+import { Link, useLang } from "@/lib/i18n-client";
+import { pageName } from "@/lib/i18n";
+import { ADDRESS, CONTACT, SOCIAL } from "@/lib/contact";
 import { cubicBezier, motion, useReducedMotion, type Variants } from "motion/react";
 
 // Contact details as published on weforward.ge.
@@ -57,8 +58,15 @@ function Col({ title, children, className }: { title: string; children: React.Re
 }
 const LINK = "group inline-flex items-center gap-1.5 text-[15px] text-white/75 transition-colors duration-200 hover:text-white";
 
+const T = {
+  en: { explore: "EXPLORE", contact: "CONTACT", follow: "FOLLOW", alt: "WEFORWARD - You deal. We deliver.", on: "WEFORWARD on", rights: "WEFORWARD LLC. All rights reserved.", top: "Back to top" },
+  ka: { explore: "ნავიგაცია", contact: "კონტაქტი", follow: "გამოგვყევით", alt: "WEFORWARD - შენ უკვეთავ. ჩვენ ჩამოგვაქვს.", on: "WEFORWARD -", rights: "შპს WEFORWARD. ყველა უფლება დაცულია.", top: "ზემოთ დაბრუნება" },
+};
+
 export default function Footer() {
   const reduce = useReducedMotion();
+  const lang = useLang();
+  const t = T[lang];
   return (
     // overflow-hidden: while the panel waits below its resting place it must not add scroll height
     <footer id="footer" className="overflow-hidden bg-white pt-10 md:pt-16">
@@ -72,21 +80,23 @@ export default function Footer() {
         <div className="grid grid-cols-2 gap-x-10 gap-y-12 lg:grid-cols-4">
           <motion.div variants={ITEM} className="col-span-2 lg:col-span-1">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/assets/logos/logo-footer.webp" alt="WEFORWARD - You deal. We deliver." width={500} height={240} className="h-20 w-auto md:h-24" />
+            {lang === "ka"
+              ? <img src="/assets/logos/logo-footer-ka.webp" alt={t.alt} width={704} height={288} className="h-20 w-auto md:h-24" />
+              : <img src="/assets/logos/logo-footer.webp" alt={t.alt} width={500} height={240} className="h-20 w-auto md:h-24" />}
           </motion.div>
 
-            <Col title="EXPLORE">
-              {EXPLORE.map(([t, h]) => <li key={h}><Link href={h} className={LINK}>{t}</Link></li>)}
+            <Col title={t.explore}>
+              {EXPLORE.map(([name, h]) => <li key={h}><Link href={h} className={LINK}>{pageName(name, lang)}</Link></li>)}
             </Col>
-            <Col title="CONTACT" className="max-sm:col-span-2">{/* full row on phones: the email and phone numbers need the width */}
-              {CONTACT.map(([t, h]) => (
-                <li key={h}><a href={h} {...(h.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={`${LINK} whitespace-nowrap`}>{t}</a></li>
+            <Col title={t.contact} className="max-sm:col-span-2">{/* full row on phones: the email and phone numbers need the width */}
+              {CONTACT.map(([label, h]) => (
+                <li key={h}><a href={h} {...(h.startsWith("http") ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={`${LINK} whitespace-nowrap`}>{lang === "ka" && h === ADDRESS.href ? ADDRESS.labelKa : label}</a></li>
               ))}
             </Col>
-            <Col title="FOLLOW">
+            <Col title={t.follow}>
               <li className="flex gap-2">
                 {SOCIAL.map((x) => (
-                  <a key={x.name} href={x.href} target="_blank" rel="noopener noreferrer" aria-label={`WEFORWARD on ${x.name}`}
+                  <a key={x.name} href={x.href} target="_blank" rel="noopener noreferrer" aria-label={`${t.on} ${x.name}`}
                     className="grid h-11 w-11 place-items-center text-white/75 ring-1 ring-inset ring-white/15 transition-[background-color,color,box-shadow,transform] duration-200 ease-out hover:bg-[#d5f476] hover:text-[#04042b] hover:ring-[#d5f476] active:scale-95">
                     <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden="true"><path d={x.d} /></svg>
                   </a>
@@ -97,10 +107,10 @@ export default function Footer() {
 
         {/* bottom bar */}
         <motion.div variants={ITEM} className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pb-24 pt-6 md:pb-24 text-[13px] text-white/45">
-          <span>© {new Date().getFullYear()} WEFORWARD LLC. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} {t.rights}</span>
           <button type="button" onClick={scrollToTop}
             className="group inline-flex items-center gap-3 text-[13px] text-white/60 outline-none transition-colors duration-200 hover:text-white focus-visible:text-white">
-            Back to top
+            {t.top}
             {/* arrow exits upward and a twin slides in from below on hover */}
             <span className="relative grid h-10 w-10 place-items-center overflow-hidden ring-1 ring-inset ring-white/20 transition-[background-color,box-shadow,transform] duration-200 ease-out group-hover:bg-[#d5f476] group-hover:text-[#04042b] group-hover:ring-[#d5f476] group-focus-visible:ring-2 group-focus-visible:ring-[#d5f476] group-active:scale-95">
               <svg viewBox="0 0 24 24" className="h-4 w-4 transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-8" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>

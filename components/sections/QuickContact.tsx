@@ -2,11 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { stripLang } from "@/lib/i18n";
 import { useReducedMotion } from "motion/react";
 import { animate, createTimeline, stagger, utils, type Timeline } from "animejs";
 import { useIntroDone } from "@/lib/intro";
 import { WMark, chamfer } from "@/components/brand/design-system";
 import { EMAIL } from "@/lib/contact";
+import { useLang } from "@/lib/i18n-client";
+
+const T = {
+  en: { title: "Talk to WEFORWARD", team: "Sales team", typing: "Typing", hi: "Hi! Leave your name and number and tell us what you need to ship. Our team will get back to you.",
+    thanks: "Thanks", call: "We’ll call you back at", name: "Name", namePh: "Your name", phone: "Phone number", phoneTitle: "Digits and spaces, optionally starting with +",
+    message: "Message", messagePh: "What are you shipping, from where to where?", sending: "Sending…", send: "Send", goes: "Goes straight to", close: "Close quick contact", open: "Contact us" },
+  ka: { title: "მოგვწერეთ", team: "გაყიდვების გუნდი", typing: "წერს", hi: "გამარჯობა! დაგვიტოვეთ სახელი და ნომერი და გვითხარით, რისი გადაზიდვა გჭირდებათ. ჩვენი გუნდი დაგიკავშირდებათ.",
+    thanks: "გმადლობთ", call: "დაგირეკავთ ნომერზე", name: "სახელი", namePh: "თქვენი სახელი", phone: "ტელეფონის ნომერი", phoneTitle: "ციფრები და გამოტოვებები, სურვილისამებრ + ნიშნით დასაწყისში",
+    message: "შეტყობინება", messagePh: "რას გზავნით, საიდან სად?", sending: "იგზავნება…", send: "გაგზავნა", goes: "პირდაპირ იგზავნება:", close: "სწრაფი კონტაქტის დახურვა", open: "დაგვიკავშირდით" },
+};
 
 /* Quick contact: a brand button pinned bottom-right on every page that grows into a small chat-style form
    (name, phone, message). Opening (Anime.js): the panel is revealed out of the button's corner with an
@@ -27,6 +38,7 @@ type Sent = { name: string; phone: string } | null;
 
 export default function QuickContact() {
   const pathname = usePathname();
+  const t = T[useLang()];
   const reduce = !!useReducedMotion();
   const introDone = useIntroDone();
   const [ready, setReady] = useState(false); // shown once the home loader has finished (or right away elsewhere)
@@ -113,7 +125,7 @@ export default function QuickContact() {
   const FIELD = "w-full bg-[#f6f5fc] px-3.5 text-[14px] text-[#04042b] outline-none ring-1 ring-inset ring-[#e9e7f7] transition-[box-shadow,background-color] duration-150 placeholder:text-[#8a89a3] focus:bg-white focus:ring-2 focus:ring-brand-500";
   const LABEL = "mb-1.5 block text-[12px] font-medium text-[#4b4b66]";
 
-  if (pathname === "/soon") return null; // the form has no backend yet; the holding page leaves it out
+  if (stripLang(pathname) === "/soon") return null; // the form has no backend yet; the holding page leaves it out
   return (
     <>
       {/* panel: sits just above the launcher; hidden (and clipped down to the button's corner) while closed */}
@@ -125,8 +137,8 @@ export default function QuickContact() {
           <div data-qc-item className="flex items-center gap-3 px-5 py-4" style={{ background: NAVY }}>
             <span className="grid h-10 w-10 shrink-0 place-items-center bg-white/10"><WMark className="h-6 w-auto" /></span>
             <div className="min-w-0">
-              <p id="quick-contact-title" className="wf-sub text-[13px] font-bold text-white">Talk to WEFORWARD</p>
-              <p className="flex items-center gap-1.5 text-[12px] text-white/60"><span aria-hidden="true" className="h-1.5 w-1.5 bg-volt-500" />Sales team</p>
+              <p id="quick-contact-title" className="wf-sub text-[13px] font-bold text-white">{t.title}</p>
+              <p className="flex items-center gap-1.5 text-[12px] text-white/60"><span aria-hidden="true" className="h-1.5 w-1.5 bg-volt-500" />{t.team}</p>
             </div>
           </div>
 
@@ -136,39 +148,39 @@ export default function QuickContact() {
               <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center" style={{ background: NAVY }}><WMark className="h-3.5 w-auto" color="#ffffff" /></span>
               <div className="max-w-[85%] bg-[#f3f2fd] px-3.5 py-2.5 text-[14px] leading-6 text-[#04042b]" style={chamfer(10, "tr")}>
                 {greeted
-                  ? "Hi! Leave your name and number and tell us what you need to ship. Our team will get back to you."
-                  : <span aria-label="Typing" className="flex h-6 items-center gap-1">{[0, 1, 2].map((i) => <span key={i} className="qc-dot h-1.5 w-1.5 bg-brand-500" style={{ animationDelay: `${i * 0.15}s` }} />)}</span>}
+                  ? t.hi
+                  : <span aria-label={t.typing} className="flex h-6 items-center gap-1">{[0, 1, 2].map((i) => <span key={i} className="qc-dot h-1.5 w-1.5 bg-brand-500" style={{ animationDelay: `${i * 0.15}s` }} />)}</span>}
               </div>
             </div>
 
             {sent ? (
               <div data-qc-item className="mt-4 flex items-end justify-end">
                 <div role="status" className="max-w-[85%] bg-brand-500 px-3.5 py-2.5 text-[14px] leading-6 text-white" style={chamfer(10, "tr")}>
-                  Thanks{sent.name ? `, ${sent.name}` : ""}! We&apos;ll call you back at <span className="whitespace-nowrap font-semibold">{sent.phone}</span>.
+                  {t.thanks}{sent.name ? `, ${sent.name}` : ""}! {t.call} <span className="whitespace-nowrap font-semibold">{sent.phone}</span>.
                 </div>
               </div>
             ) : (
               <form onSubmit={send} className="mt-5 space-y-3.5">
                 <div data-qc-item>
-                  <label htmlFor="qc-name" className={LABEL}>Name</label>
-                  <input ref={firstField} id="qc-name" name="name" required autoComplete="name" placeholder="Your name" className={`${FIELD} h-11`} />
+                  <label htmlFor="qc-name" className={LABEL}>{t.name}</label>
+                  <input ref={firstField} id="qc-name" name="name" required autoComplete="name" placeholder={t.namePh} className={`${FIELD} h-11`} />
                 </div>
                 <div data-qc-item>
-                  <label htmlFor="qc-phone" className={LABEL}>Phone number</label>
-                  <input id="qc-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" pattern="\+?[0-9 ]{6,}" title="Digits and spaces, optionally starting with +" placeholder="+995 5XX XX XX XX" className={`${FIELD} h-11`} />
+                  <label htmlFor="qc-phone" className={LABEL}>{t.phone}</label>
+                  <input id="qc-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" pattern="\+?[0-9 ]{6,}" title={t.phoneTitle} placeholder="+995 5XX XX XX XX" className={`${FIELD} h-11`} />
                 </div>
                 <div data-qc-item>
-                  <label htmlFor="qc-message" className={LABEL}>Message</label>
-                  <textarea id="qc-message" name="message" required rows={3} placeholder="What are you shipping, from where to where?" className={`${FIELD} resize-none py-2.5 leading-6`} />
+                  <label htmlFor="qc-message" className={LABEL}>{t.message}</label>
+                  <textarea id="qc-message" name="message" required rows={3} placeholder={t.messagePh} className={`${FIELD} resize-none py-2.5 leading-6`} />
                 </div>
                 <div data-qc-item>
                   <button type="submit" disabled={sending}
                     className="wf-sub inline-flex h-12 w-full items-center justify-center gap-2.5 bg-brand-500 text-[13px] font-bold text-white transition-[background-color,transform] duration-150 hover:bg-brand-400 active:scale-[0.98] disabled:opacity-70"
                     style={chamfer(12, "br")}>
-                    {sending ? "Sending…" : "Send"}
+                    {sending ? t.sending : t.send}
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5V10l12 2-12 2v6.5Z" /></svg>
                   </button>
-                  <p className="mt-2 text-center text-[11px] text-[#8a89a3]">Goes straight to {EMAIL}</p>
+                  <p className="mt-2 text-center text-[11px] text-[#8a89a3]">{t.goes} {EMAIL}</p>
                 </div>
               </form>
             )}
@@ -177,7 +189,7 @@ export default function QuickContact() {
       </div>
 
       {/* launcher */}
-      <button ref={launcher} type="button" aria-label={open ? "Close quick contact" : "Contact us"} aria-expanded={open} aria-controls="quick-contact"
+      <button ref={launcher} type="button" aria-label={open ? t.close : t.open} aria-expanded={open} aria-controls="quick-contact"
         onClick={() => setOpen((o) => !o)}
         className="group fixed bottom-4 right-4 z-[55] isolate grid h-14 w-14 place-items-center text-white transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt-500 md:bottom-6 md:right-6"
         style={{ opacity: 0, visibility: ready ? "visible" : "hidden" }}>

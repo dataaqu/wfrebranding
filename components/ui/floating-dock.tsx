@@ -1,4 +1,5 @@
 "use client";
+import { useLang } from "@/lib/i18n-client";
 /**
  * WEFORWARD: restyled to the brandbook - square shapes with the 45° cut corner (chamfer) instead of
  * rounded ones: Navy #04042b panel with a hairline edge, Accent Purple #644ff2 icon tiles that turn
@@ -105,7 +106,7 @@ const FloatingDockMobile = ({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        aria-label={open ? "Close site navigation" : "Open site navigation"}
+        aria-label={useLang() === "ka" ? (open ? "ნავიგაციის დახურვა" : "ნავიგაციის გახსნა") : open ? "Close site navigation" : "Open site navigation"}
         aria-expanded={open}
         className="relative isolate flex h-11 w-11 items-center justify-center text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt-500"
       >

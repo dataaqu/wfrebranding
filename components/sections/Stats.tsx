@@ -3,22 +3,23 @@
 import { useEffect, useRef } from "react";
 import { animate, useReducedMotion } from "motion/react";
 import { WMark, chamfer } from "@/components/brand/design-system";
+import { useT } from "@/lib/i18n-client";
 
 /* Key figures under the team section: a brand-purple panel with the brand cut corner, three counters.
    When a figure scrolls into view its number counts up from 0 on its own (side by side, a touch later
    each). The server renders the final values and screen readers get them as text, so without JS, for
    search engines and with reduced motion the real numbers are there. */
 
-const STATS = [
-  { value: 100000, label: "Tonnes of cargo moved" },
-  { value: 12000, label: "Shipments delivered" },
-  { value: 40, label: "Countries in our network" },
-];
+const STATS = [100000, 12000, 40];
+const T = {
+  en: { labels: ["Tonnes of cargo moved", "Shipments delivered", "Countries in our network"], eyebrow: "Why WEFORWARD", title: "Experience that moves business forward", text: "Since 2009, we have helped businesses move cargo across borders and through changing logistics conditions. Our team combines hands-on operational knowledge with a trusted international partner network to plan practical routes and manage the details along the way." },
+  ka: { labels: ["გადაზიდული ტვირთი, ტონა", "შესრულებული გადაზიდვა", "ქვეყნები ჩვენს ქსელში"], eyebrow: "რატომ WEFORWARD", title: "გამოცდილება, რომელიც ბიზნესს ავითარებს", text: "2009 წლიდან დღემდე, ჩვენ ვეხმარებით ბიზნესებს საზღვრებს მიღმა ტვირთის გადაზიდვასა და ცვალებად ლოგისტიკურ პირობებთან გამკლავებაში. ჩვენი გუნდი აერთიანებს პრაქტიკულ საოპერაციო გამოცდილებასა და სანდო საერთაშორისო პარტნიორთა ქსელს, რათა დაგეგმოს რეალური მარშრუტები და გზად ყველა საჭირო დეტალი მართოს." },
+};
 const fmt = (n: number) => Math.round(n).toLocaleString("en-US"); // 100,000
 
 const Plus = () => <span className="ml-1 align-top text-[0.5em] leading-none text-volt-500">+</span>;
 
-function Stat({ s, i }: { s: (typeof STATS)[number]; i: number }) {
+function Stat({ s, i }: { s: { value: number; label: string }; i: number }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLLIElement>(null), num = useRef<HTMLSpanElement>(null);
 
@@ -56,6 +57,7 @@ function Stat({ s, i }: { s: (typeof STATS)[number]; i: number }) {
 }
 
 export default function Stats() {
+  const t = useT(T);
   return (
     <section aria-labelledby="stats-title" className="bg-white pb-16 md:pb-24">
       <div className="mx-auto max-w-[1600px] px-6 md:px-10 lg:px-16">
@@ -65,13 +67,13 @@ export default function Stats() {
           <div className="relative grid md:grid-cols-3">
             <div className="flex flex-col gap-5 px-6 pb-4 pt-8 md:col-span-3 md:px-8 md:pb-0 md:pt-12 lg:flex-row lg:items-end lg:justify-between lg:gap-12 lg:px-10">
               <div>
-                <p className="wf-sub text-[11px] font-bold tracking-[0.12em] text-volt-500">Why WEFORWARD</p>
-                <h2 id="stats-title" className="wf-head mt-3 max-w-[18ch] text-3xl leading-[1.05] text-white lg:text-[2.5rem]">Experience that moves business forward</h2>
+                <p className="wf-sub text-[11px] font-bold tracking-[0.12em] text-volt-500">{t.eyebrow}</p>
+                <h2 id="stats-title" className="wf-head mt-3 max-w-[18ch] text-3xl leading-[1.05] text-white lg:text-[2.5rem]">{t.title}</h2>
               </div>
-              <p className="max-w-[56ch] text-[15px] leading-6 text-white/80">Since 2009, we have helped businesses move cargo across borders and through changing logistics conditions. Our team combines hands-on operational knowledge with a trusted international partner network to plan practical routes and manage the details along the way.</p>
+              <p className="max-w-[56ch] text-[15px] leading-6 text-white/80">{t.text}</p>
             </div>
             <ul className="contents">
-              {STATS.map((s, i) => <Stat key={s.label} s={s} i={i} />)}
+              {STATS.map((value, i) => <Stat key={value} s={{ value, label: t.labels[i] }} i={i} />)}
             </ul>
           </div>
         </div>
