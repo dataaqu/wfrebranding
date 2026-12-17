@@ -25,10 +25,10 @@ export default function ContactInfo() {
   const ka = useLang() === "ka";
   const address = ka ? ADDRESS.labelKa : ADDRESS.label;
   return (
-    <section id="contact-details" aria-labelledby="contact-details-title" className="bg-white pb-24 md:pb-28">
+    <section id="contact-details" aria-labelledby="contact-details-title" className="bg-white pb-8 pt-12 md:pb-12 md:pt-20">
       <div className="mx-auto grid max-w-[1600px] items-stretch gap-10 px-6 md:px-10 lg:grid-cols-2 lg:gap-14 lg:px-16">
         <Reveal id="contact-details-copy">
-          <h2 id="contact-details-title" className={`wf-head text-balance text-4xl md:text-5xl ${ka ? "lg:text-[2.6rem] xl:text-5xl" : ""}`} style={{ color: NAVY }}>{ka ? "ერთად შევქმნათ თქვენი ლოგისტიკური სერვისი" : "Let’s build your logistics solution"}</h2>
+          <h1 id="contact-details-title" className={`wf-head text-balance text-4xl md:text-5xl ${ka ? "lg:text-[2.6rem] xl:text-5xl" : ""}`} style={{ color: NAVY }}>{ka ? "ერთად შევქმნათ თქვენი ლოგისტიკური სერვისი" : "Let’s build your logistics solution"}</h1>
           <p className="mt-5 max-w-lg text-base leading-7 text-[#4b4b66]">{ka ? "ჩვენი გუნდი მზად არის დაგეხმაროთ თქვენი მიწოდების ჯაჭვის ოპტიმიზაციასა და ბიზნესის განვითარებაში." : "Our team is ready to optimize your supply chain and accelerate your business growth."}</p>
           <ul className="mt-8 space-y-3" style={{ color: NAVY }}>
             <Row icon="mail"><a href={`mailto:${EMAIL}`} className={LINK}>{EMAIL}</a></Row>
@@ -43,7 +43,7 @@ export default function ContactInfo() {
                 ))}
               </span>
             </Row>
-            <Row icon="pin"><a href={ADDRESS.href} target="_blank" rel="noopener noreferrer" className={LINK}>{address}</a></Row>
+            <Row icon="pin"><a href={ADDRESS.href} target="_blank" rel="noopener noreferrer" className={`${LINK} min-w-0 flex-1`}>{address}</a></Row>
           </ul>
         </Reveal>
         <Reveal id="contact-details-map" delay={0.1} className="min-h-[360px] lg:min-h-0">

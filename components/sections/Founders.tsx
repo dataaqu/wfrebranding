@@ -26,8 +26,8 @@ const FOUNDERS_KA = [
   { name: "თემო მაისურაძე", role: "თანადამფუძნებელი / დირექტორი", bio: "რამდენიმე წინადადება მის გამოცდილებაზე ტვირთების გადაზიდვაში და კომპანიაში დღევანდელ როლზე." },
 ];
 const T = {
-  en: { title: "The people who started WEFORWARD", text: "Founded in Tbilisi in 2009, WEFORWARD has grown through the people who plan and manage each shipment. Meet the founders behind the company.", onLinkedIn: "on LinkedIn" },
-  ka: { title: "WEFORWARD-ის დამფუძნებლები", text: "2009 წელს თბილისში დაფუძნებული WEFORWARD იმ ადამიანების შრომით გაიზარდა, რომლებიც თითოეული გადაზიდვის დაგეგმვასა და მართვაში იღებენ მონაწილეობას. გაიცანით კომპანიის დამფუძნებლები.", onLinkedIn: "- LinkedIn" },
+  en: { title: "The people who started WEFORWARD", text: "WEFORWARD began with a shared vision to build a company where trust, personal responsibility and long-term partnerships are at the heart of every business relationship. Our main goal is to help companies to focus on their businesses. We’ll handle the rest.", onLinkedIn: "on LinkedIn" },
+  ka: { title: "WEFORWARD-ის დამფუძნებლები", text: "WEFORWARD-ის ისტორია საერთო ხედვით დაიწყო - გვინდოდა შეგვექმნა კომპანია, სადაც ყოველი საქმიანი ურთიერთობა ნდობას, პირად პასუხისმგებლობასა და გრძელვადიან პარტნიორობას ეფუძნება. ჩვენი მთავარი მიზანია, რომ დავეხმაროთ კომპანიებს, ფოკუსირდნენ თავიანთ საქმიანობაზე. დანარჩენს ჩვენ მივხედავთ.", onLinkedIn: "- LinkedIn" },
 };
 const COVER_S = 1.25; // lime panel: rise + lift-off
 const UNCOVER_AT = 0.5; // share of COVER_S when the panel fully covers the frame and the photo is swapped in
@@ -91,7 +91,7 @@ export default function Founders() {
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-ink-950" style={chamfer(64, "tr")} />
         <div className="mx-auto grid max-w-[1600px] items-center gap-14 px-6 py-20 md:px-10 md:py-28 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20 lg:px-12">
           <Reveal id="founders-copy">
-            <h2 id="founders-title" className={`wf-head text-4xl md:text-5xl ${ka ? "lg:text-[1.9rem] xl:text-[2.5rem]" : "xl:text-6xl"}`}>{/* long Georgian words in ExtraWide need a smaller size */}{t.title}</h2>
+            <h2 id="founders-title" className={`wf-head md:text-5xl ${ka ? "text-[1.6rem] sm:text-4xl lg:text-[1.9rem] xl:text-[2.5rem]" : "text-4xl xl:text-6xl"}`}>{/* long Georgian words in ExtraWide need a smaller size */}{t.title}</h2>
             <p className="mt-6 max-w-md text-base leading-7 text-white/70">
               {t.text}
             </p>

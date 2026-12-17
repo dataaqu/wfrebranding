@@ -51,8 +51,8 @@ function GroupTitle({ children }: { children: string }) {
 
 // home uses this intro; /about passes its own
 const T = {
-  en: { title: "A global network behind every shipment", intro: "International shipping depends on reliable connections. Our memberships and carrier relationships help us coordinate routes, capacity and local handling across major trade lanes.", members: "Network Memberships", carriers: "Global Carrier Partners" },
-  ka: { title: "თითოეული გადაზიდვის მიღმა არსებული გლობალური ქსელები", intro: "საერთაშორისო გადაზიდვების განხორციელება სანდო კავშირებზეა დამოკიდებული. წევრობა პროფესიულ ქსელებში და საერთაშორისო გადამზიდავებთან თანამშრომლობა გვეხმარება ძირითადი სავაჭრო მარშრუტების, ტვირთამწეობისა და ადგილობრივი მომსახურების კოორდინაციაში.", members: "ქსელების წევრობა", carriers: "გლობალური გადამზიდავი პარტნიორები" },
+  en: { title: "A global network behind every shipment", intro: "International shipping depends on reliable connections. Our memberships in trusted global logistics networks enable us to work closely with established partners worldwide and provide freight forwarding services tailored to your business needs.", members: "Network Memberships", carriers: "Global Carrier Partners" },
+  ka: { title: "თითოეული გადაზიდვის მხარდამჭერი გლობალური ქსელები", intro: "საერთაშორისო გადაზიდვები სანდო პარტნიორულ კავშირებს ეფუძნება. საერთაშორისო ლოგისტიკური ქსელების წევრობა საშუალებას გვაძლევს, მსოფლიოს სხვადასხვა ქვეყანაში გამოცდილ პარტნიორებთან მჭიდრო თანამშრომლობით შემოგთავაზოთ თქვენი ბიზნესის საჭიროებებზე მორგებული საექსპედიტორო მომსახურება.", members: "ქსელების წევრობა", carriers: "გლობალური გადამზიდავი პარტნიორები" },
 };
 
 export default function Network({ intro }: { intro?: string }) {

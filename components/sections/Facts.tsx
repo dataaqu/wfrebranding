@@ -9,12 +9,12 @@ import { useLang, useT } from "@/lib/i18n-client";
 const NAVY = "#04042b";
 const T = {
   en: { title: "The team behind your cargo", alt: "The WEFORWARD team standing together in an office corridor", paragraphs: [
-  "Every shipment has its own route, requirements and deadlines. Our freight forwarders, customs brokers and operations specialists coordinate the details from planning through delivery, so you have one team to contact and a clearer view of what happens next.",
+  "Every shipment has its own route, requirements and deadlines. Our sales and logistics managers, customs brokers and operations specialists coordinate the details from planning through delivery, so you have one team to contact and a clearer view of what happens next.",
   "We work across air, sea, rail and road, connecting international routes with local expertise in Georgia. From a single shipment to regular supply chain needs, we help keep your cargo moving and your business informed at every step.",
   ] },
   ka: { title: "შენი ტვირთის მხარდამჭერი გუნდი", alt: "WEFORWARD-ის გუნდი ოფისის დერეფანში", paragraphs: [
-    "ყველა გადაზიდვას აქვს თავის მარშრუტი, მოთხოვნები და ვადები. ჩვენი გაყიდვებისა და ლოგისტიკის მენეჯერები, საბაჟო ბროკერები და ოპერაციების სპეციალისტები ყველა დეტალს უწევენ კოორდინაციას შეთავაზებიდან - მიწოდებამდე. შედეგად, თქვენ გყავთ ერთი საკონტაქტო გუნდი და მკაფიო წარმოდგენა შემდგომი ნაბიჯების შესახებ.",
-    "საერთაშორისო მარშრუტების დაგეგმვის მრავალწლიანი გამოცდილების შედეგად, ჩვენ ვმუშაობთ საჰაერო, საზღვაო, სარკინიგზო და საავტომობილო გადაზიდვებზე. ერთჯერადი გადაზიდვიდან - რეგულარულ მიწოდებამდე, ჩვენ ვზრუნავთ, რომ თქვენი ტვირთი შეუფერხებლად გადაადგილდებოდეს, თქვენ კი პროცესის ყველა ეტაპზე იყოთ ინფორმირებული.",
+    "ყველა გადაზიდვას აქვს თავისი მარშრუტი, მოთხოვნები და ვადები. ჩვენი გაყიდვებისა და ლოგისტიკის მენეჯერები კოორდინაციას უწევენ თითოეულ გადაზიდვას საწყისი დაგეგმვიდან მიწოდებამდე. მთელი პროცესის განმავლობაში შენ გეყოლება ერთი საკონტაქტო პირი, რომელიც შეგიქმნის მკაფიო წარმოდგენას შემდგომი ნაბიჯების შესახებ.",
+    "საერთაშორისო გადაზიდვების დაგეგმვის მრავალწლიანი გამოცდილების შედეგად, ჩვენ ვმუშაობთ საჰაერო, საზღვაო, სარკინიგზო და სახმელეთო გადაზიდვებზე. ერთჯერადი გადაზიდვიდან - რეგულარულ მიწოდებამდე, ჩვენ ვზრუნავთ, რომ შენი ტვირთი შეუფერხებლად გადაადგილდებოდეს, შენ კი პროცესის ყველა ეტაპზე იყო ინფორმირებული.",
   ] },
 };
 

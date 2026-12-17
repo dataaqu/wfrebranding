@@ -21,20 +21,10 @@ export const NAV: NavItem[] = [
   ] },
   { label: "Services", href: "/services" },
   { label: "Track your cargo", href: "/track" },
+  { label: "Useful info", href: "/useful-info" },
   { label: "Blog", href: "/blog" },
-  { label: "FAQ", href: "/contact#faq" }, // section of the contact page, not its own page
+  { label: "FAQ", href: "/faq" },
 ];
-/** A link to a section of the page we are already on (e.g. FAQ while on /contact#faq): the router sees no
- *  change and would not move, so scroll to the section ourselves. */
-function sameHash(e: React.MouseEvent, href: string) {
-  const [path, hash] = href.split("#");
-  if (!hash || path !== stripLang(location.pathname)) return;
-  const el = document.getElementById(hash);
-  if (!el) return;
-  e.preventDefault();
-  history.replaceState(history.state, "", `${location.pathname}#${hash}`);
-  el.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-}
 const SHADOW = { textShadow: "0 1px 10px rgba(4,4,43,0.45)" };
 
 /** Site header (Flexport-style): fixed; slides away on scroll down, back in on scroll up with a solid navy
@@ -103,15 +93,17 @@ export default function Header({ solid: alwaysSolid = false }: { solid?: boolean
       {/* the hero video changes colour scene to scene: a navy fade behind the bar keeps logo and links readable on any frame */}
       {!alwaysSolid && <div aria-hidden="true" className="wf-header-scrim pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, rgba(4,4,43,0.75) 0%, rgba(4,4,43,0.45) 50%, rgba(4,4,43,0) 100%)" }} />}
       <div aria-hidden="true" className="wf-header-bg absolute inset-0" style={{ background: "#04042b", opacity: alwaysSolid ? 1 : 0 }} />
-      <div className="relative mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-5 md:gap-6 md:px-10 lg:gap-4 lg:px-6 xl:gap-6 xl:px-16">{/* tighter at 1024–1279 so six nav items + CTA fit */}
+      <div className="relative mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-5 md:gap-6 md:px-10 lg:gap-4 lg:px-6 xl:gap-6 xl:px-16">{/* tighter at 1024–1279 so the nav items + CTA fit */}
         <Link href="/" aria-label={lang === "ka" ? "WEFORWARD - მთავარი" : "WEFORWARD home"}>{lang === "ka"
           // eslint-disable-next-line @next/next/no-img-element
-          ? <img src="/assets/logos/logo-header-ka.webp" alt="" width={612} height={120} className="h-8 w-auto md:h-10" />
+          ? <img src="/assets/logos/logo-header-ka.webp" alt="" width={612} height={120} className="h-7 w-auto sm:h-8 md:h-10 lg:h-8 xl:h-10" />
           : <><span className="md:hidden"><LogoHorizontal size="sm" wordColor="#ffffff" /></span><span className="hidden md:inline-flex"><LogoHorizontal size="md" wordColor="#ffffff" /></span></>}</Link>
-        <nav ref={navRef} aria-label={lang === "ka" ? "მთავარი მენიუ" : "Main"} className="relative hidden items-center gap-3.5 py-4 lg:flex xl:gap-8" style={SHADOW}>
+        <nav ref={navRef} aria-label={lang === "ka" ? "მთავარი მენიუ" : "Main"} className={`relative hidden items-center gap-2.5 py-4 lg:flex xl:gap-5 2xl:gap-8 ${lang === "ka" ? "" : "min-[1400px]:gap-8"}`} style={SHADOW}>
           {NAV.map(({ label, href, children }) => {
-            const cls = "wf-sub whitespace-nowrap text-[13px] font-bold transition-colors hover:text-volt-500 xl:text-sm";
-            if (!children) return <Link key={label} href={href} data-nav-item onClick={(e) => sameHash(e, href)} className={cls} style={{ color: "#ffffff" }}>{pageName(label, lang)}</Link>;
+            const cls = "wf-sub whitespace-nowrap text-xs font-bold transition-colors hover:text-volt-500 xl:text-sm";
+            if (!children) return <Link key={label} href={href} data-nav-item className={cls} style={{ color: "#ffffff" }}>{lang === "ka" && href === "/useful-info"
+              ? <><span className="hidden min-[1400px]:inline">{pageName(label, lang)}</span><span className="min-[1400px]:hidden">ინფორმაცია</span></> // the full name only fits on wide screens
+              : pageName(label, lang)}</Link>;
             return (
               <div key={label} className="group/dd relative">
                 <Link href={href} data-nav-item aria-haspopup="true" className={`${cls} inline-flex items-center gap-1.5`} style={{ color: "#ffffff" }}>
@@ -147,14 +139,14 @@ export default function Header({ solid: alwaysSolid = false }: { solid?: boolean
           })}
           <span ref={navDot} aria-hidden="true" className="pointer-events-none absolute bottom-0 left-0 h-1.5 w-1.5 bg-volt-500" style={{ opacity: 0 }} />
         </nav>
-        <div className="flex items-center gap-3 md:gap-5">
+        <div className="flex items-center gap-2 sm:gap-3 md:gap-5">
           {/* language menu: opens on hover (or focus/tap) like Company and offers the other language, same page */}
           <div className="group/lang relative">
             <button type="button" data-anim="lang-switch" aria-haspopup="true"
               aria-label={lang === "en" ? "Language: English" : "ენა: ქართული"}
               className="wf-sub inline-flex min-h-11 items-center gap-2 whitespace-nowrap text-xs font-bold transition-colors hover:text-volt-500 md:text-sm"
               style={{ color: "#ffffff", ...SHADOW }}>
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></svg>
+              <svg viewBox="0 0 24 24" className="hidden h-5 w-5 sm:block lg:hidden xl:block" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18" /></svg>
               {lang.toUpperCase()}
               <svg viewBox="0 0 24 24" className="hidden h-3.5 w-3.5 transition-transform duration-200 group-hover/lang:rotate-180 group-focus-within/lang:rotate-180 md:block" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
             </button>
@@ -175,7 +167,7 @@ export default function Header({ solid: alwaysSolid = false }: { solid?: boolean
               </ul>
             </div>
           </div>
-          <Button id="nav-quote" href="/contact#quote" variant="purple">{lang === "ka" ? <><span className="hidden xl:inline">მიიღეთ შეთავაზება</span><span className="xl:hidden">შეთავაზება</span></> : "Get a quote"} <IconArrow /></Button>{/* short Georgian label below xl, where it would not fit */}
+          <Button id="nav-quote" href="/quote" variant="purple" className="max-sm:px-4">{lang === "ka" ? <><span className="hidden 2xl:inline">მიიღეთ შეთავაზება</span><span className="2xl:hidden">შეთავაზება</span></> : <><span className="sm:hidden">Inquiry</span><span className="hidden sm:inline">Get inquiry</span></>}<span className="hidden sm:inline-flex"><IconArrow /></span></Button>{/* short Georgian label below 2xl, where it would not fit */}
         </div>
       </div>
     </header>

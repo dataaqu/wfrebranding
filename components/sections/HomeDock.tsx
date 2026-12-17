@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { IconHome, IconMail, IconNews, IconPackage, IconTruckDelivery, IconUsers } from "@tabler/icons-react";
+import { IconBook2, IconHelp, IconHome, IconMail, IconNews, IconPackage, IconTruckDelivery, IconUsers } from "@tabler/icons-react";
 import { FloatingDock } from "@/components/ui/floating-dock";
 import { NAV } from "./Header";
 import { useIntroDone } from "@/lib/intro";
@@ -20,15 +20,17 @@ const ICONS: Record<string, React.ReactNode> = {
   "/about": <IconUsers className={ICON} />,
   "/services": <IconPackage className={ICON} />,
   "/track": <IconTruckDelivery className={ICON} />,
+  "/useful-info": <IconBook2 className={ICON} />,
   "/blog": <IconNews className={ICON} />,
+  "/faq": <IconHelp className={ICON} />,
   "/contact": <IconMail className={ICON} />,
 };
 // a page's name as the header shows it, preferring the dropdown entry (so /about reads "About us", not "Company")
 const label = (href: string) => NAV.flatMap((n) => [...(n.children ?? []), n]).find((n) => n.href === href)?.label ?? href;
 const LINKS = [
   { title: "Home", href: "/", icon: <IconHome className={ICON} /> },
-  // every page in the header (top level and dropdowns), in dock order: About us, Services, Track, Blog, Contact
-  ...["/about", "/services", "/track", "/blog", "/contact"].map((href) => ({ title: label(href), href, icon: ICONS[href] })),
+  // every page in the header (top level and dropdowns), in dock order: About us, Services, Track, Useful info, Blog, FAQ, Contact
+  ...["/about", "/services", "/track", "/useful-info", "/blog", "/faq", "/contact"].map((href) => ({ title: label(href), href, icon: ICONS[href] })),
 ];
 
 export default function HomeDock() {

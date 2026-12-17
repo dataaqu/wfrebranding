@@ -7,7 +7,7 @@ import { chamfer, WMark } from "@/components/brand/design-system";
 import dotmap from "@/data/dotmap.json";
 import { useLang } from "@/lib/i18n-client";
 
-// Contact / quote request. Front-end only for now: submit validates and shows a confirmation,
+// /quote: the quote request form. Front-end only for now: submit validates and shows a confirmation,
 // nothing is sent until a backend is connected (see onSubmit).
 const NAVY = "#04042b", PURPLE = "#644ff2", LIME = "#d5f476";
 
@@ -75,19 +75,19 @@ function DotMap() {
 }
 
 const T = {
-  en: { h1: "Where is your cargo", h2: "heading next?", lead: "Share a few details about your shipment and our team will come back to you with a route and a quote.", badge: "YOU DEAL. WE DELIVER.",
+  en: { h1: "Send", h2: "Inquiry", lead: "Share a few details about your shipment and our team will come back to you with a route and a quote.", badge: "YOU DEAL. WE DELIVER.",
     thanks: "Thanks", got: "We’ve got your request. Our team will reply to", next: "with next steps.", again: "Send another request",
     email: "Email", first: "First Name", firstPh: "Enter your first name", last: "Last Name", lastPh: "Enter your last name", company: "Company", optional: "(optional)", companyPh: "Enter your company name",
     what: "What are you shipping?", whatPh: "For example: 2 pallets of electronics from Shenzhen to Tbilisi, ready in March. Include the origin, destination, approximate weight or dimensions, and any timing requirements.",
     sending: "Sending…", send: "Send Quote Request" },
-  ka: { h1: "რა არის თქვენი ტვირთის", h2: "შემდეგი გაჩერება?", lead: "გაგვიზიარეთ დეტალები თქვენი ტრანსპორტირების შესახებ და ჩვენი გუნდი დაგიკავშირდებათ შედგენილი მარშრუტითა და შეთავაზებით.", badge: "შენ უკვეთავ. ჩვენ ჩამოგვაქვს.",
+  ka: { h1: "გამოგვიგზავნე", h2: "მოთხოვნა", lead: "გაგვიზიარეთ დეტალები თქვენი ტრანსპორტირების შესახებ და ჩვენი გუნდი დაგიკავშირდებათ შედგენილი მარშრუტითა და შეთავაზებით.", badge: "შენ უკვეთავ. ჩვენ ჩამოგვაქვს.",
     thanks: "გმადლობთ", got: "თქვენი მოთხოვნა მივიღეთ. ჩვენი გუნდი შემდეგ ნაბიჯებს მოგწერთ მისამართზე", next: "", again: "ახალი მოთხოვნის გაგზავნა",
     email: "ელ. ფოსტა", first: "სახელი", firstPh: "შეიყვანეთ სახელი", last: "გვარი", lastPh: "შეიყვანეთ გვარი", company: "კომპანია", optional: "(არასავალდებულო)", companyPh: "შეიყვანეთ კომპანიის სახელი",
     what: "რას გზავნით?", whatPh: "მაგალითად: 2 პალეტი ელექტრონიკა შენჟენიდან თბილისში, მზად იქნება მარტში. მიუთითეთ გამგზავრების და დანიშნულების ადგილი, სავარაუდო წონა ან ზომები და ვადები.",
     sending: "იგზავნება…", send: "შეთავაზების მოთხოვნა" },
 };
 
-export default function Contact() {
+export default function QuoteForm() {
   const reduce = useReducedMotion();
   const t = T[useLang()];
   const [sent, setSent] = useState<{ first: string; email: string } | null>(null);
@@ -111,7 +111,7 @@ export default function Contact() {
   }
 
   return (
-    <section id="quote" aria-labelledby="quote-title" className="bg-white px-6 pb-28 pt-10 md:px-10 lg:px-16">
+    <section id="quote" aria-labelledby="quote-title" className="bg-white px-6 pb-8 pt-12 md:px-10 md:pb-12 md:pt-20 lg:px-16">
       <div className="relative isolate mx-auto grid max-w-[1472px] overflow-hidden lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[#f8f7ff]" style={chamfer(40, "tr")} />
 
@@ -120,10 +120,10 @@ export default function Contact() {
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[50%] [mask-image:linear-gradient(to_bottom,transparent,#000_30%)]"><DotMap /></div>
           <WMark className="relative h-9 w-auto" color="#ffffff" />
           <div className="relative">
-            <h2 id="quote-title" className="text-[clamp(1.9rem,3.2vw,2.75rem)] font-medium leading-[1.08] tracking-tight text-white">
+            <h1 id="quote-title" className="text-[clamp(1.9rem,3.2vw,2.75rem)] font-medium leading-[1.08] tracking-tight text-white">
               {t.h1}
               <span className="block" style={{ color: "#a296f7" }}>{t.h2}</span>
-            </h2>
+            </h1>
             <p className="mx-auto mt-5 max-w-sm text-[15px] leading-7 text-white/75">{t.lead}</p>
           </div>
           <span className="wf-sub relative px-3 py-1.5 text-[11px] font-bold tracking-[0.16em] text-white ring-1 ring-inset ring-white/40">{t.badge}</span>
@@ -138,7 +138,7 @@ export default function Contact() {
                 <span className="grid h-12 w-12 place-items-center" style={{ background: LIME, color: NAVY, ...chamfer(10, "tr") }}>
                   <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
                 </span>
-                <h3 className="mt-6 text-2xl font-medium tracking-tight" style={{ color: NAVY }}>{t.thanks}{sent.first ? `, ${sent.first}` : ""}.</h3>
+                <h2 className="mt-6 text-2xl font-medium tracking-tight" style={{ color: NAVY }}>{t.thanks}{sent.first ? `, ${sent.first}` : ""}.</h2>
                 <p className="mt-3 max-w-sm text-[15px] leading-7 text-[#4b4b66]">{t.got} <strong className="font-medium text-[#04042b]">{sent.email}</strong>{t.next ? ` ${t.next}` : "."}</p>
                 <button type="button" onClick={() => setSent(null)} className="mt-8 text-[13px] font-medium underline decoration-[#c9c5ff] underline-offset-4 hover:decoration-[#644ff2]" style={{ color: PURPLE }}>{t.again}</button>
               </motion.div>

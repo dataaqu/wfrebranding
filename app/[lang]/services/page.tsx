@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { alternates } from "@/lib/i18n";
 import SubPage from "@/components/sections/SubPage";
 import PageIntro from "@/components/sections/PageIntro";
-import ServicesGrid from "@/components/sections/ServicesGrid";
+import ServicesList from "@/components/sections/ServicesList";
+import InsuranceNotice from "@/components/sections/InsuranceNotice";
 import Routes from "@/components/sections/Routes";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -31,7 +32,8 @@ export default async function ServicesPage({ params }: { params: Promise<{ lang:
           text="Whether your cargo travels by road, sea, air or rail, our team coordinates the practical details from origin to destination. Add warehousing or customs brokerage when your shipment needs additional support."
         />
       )}
-      <ServicesGrid />
+      <ServicesList />
+      <InsuranceNotice className="pb-20 md:pb-28" />
       <Routes />
     </SubPage>
   );

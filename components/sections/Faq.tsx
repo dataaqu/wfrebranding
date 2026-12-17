@@ -64,10 +64,10 @@ export default function Faq() {
   const [open, setOpen] = useState<number | null>(0);
   const ka = useLang() === "ka";
   return (
-    <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 bg-white px-6 pb-32 pt-10 md:px-10 lg:px-16">{/* scroll-mt: anchor jumps land below the fixed header */}
+    <section id="faq" aria-labelledby="faq-title" className="bg-white px-6 pb-20 pt-6 md:px-10 md:pb-28 lg:px-16">
       <div className="mx-auto max-w-[1472px]">
         <Reveal id="faq-head" className="flex flex-wrap items-end gap-x-5 gap-y-2">
-          <h2 id="faq-title" className="wf-head text-4xl leading-none md:text-6xl" style={{ color: NAVY }}>{ka ? "გაქვთ შეკითხვები? ჩვენ გვაქვს პასუხები." : "Questions? We’ve got answers."}</h2>
+          <h1 id="faq-title" className="wf-head text-4xl leading-none md:text-6xl" style={{ color: NAVY }}>{ka ? "გაქვთ შეკითხვები? ჩვენ გვაქვს პასუხები." : "Questions? We’ve got answers."}</h1>
           <span className="wf-sub mb-1 text-[11px] font-bold tracking-[0.16em] text-[#8a89a6]">( FAQ )</span>
         </Reveal>
 
@@ -76,7 +76,7 @@ export default function Faq() {
             const on = open === i;
             return (
               <li key={item.q} className="border-t-2" style={{ borderColor: NAVY }}>
-                <h3>
+                <h2>
                   <button type="button" aria-expanded={on} aria-controls={`faq-a-${i}`} id={`faq-q-${i}`} onClick={() => setOpen(on ? null : i)}
                     className="group flex w-full items-center justify-between gap-6 py-6 text-left outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#644ff2] md:py-7">
                     <span className={`text-[clamp(1.15rem,1.9vw,1.6rem)] font-medium leading-snug tracking-tight transition-colors duration-200 ${on ? "" : "group-hover:text-[#644ff2]"}`} style={{ color: on ? NAVY : undefined }}>{item.q}</span>
@@ -88,7 +88,7 @@ export default function Faq() {
                       </span>
                     </span>
                   </button>
-                </h3>
+                </h2>
                 <div id={`faq-a-${i}`} role="region" aria-labelledby={`faq-q-${i}`} inert={!on}
                   className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${on ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}>
                   <div className="overflow-hidden">

@@ -17,10 +17,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
 
 const KA = {
   title: "ჩვენ შესახებ",
-  text: "საჰაერო, საზღვაო, სარკინიგზო, საავტომობილო გადაზიდვები და საბაჟო მომსახურება — ერთი პარტნიორი, რომელსაც თქვენი ტვირთი ჩინეთიდან, ევროპიდან და სხვა ქვეყნებიდან საქართველოში, თქვენს კარამდე ჩამოაქვს.",
+  text: "WEFORWARD საქართველოში დაფუძნებული საერთაშორისო საექსპედიტორო კომპანიაა. ვადარებთ გადამზიდავების ტარიფებსა და სატრანზიტო ვადებს და გთავაზობთ გადაზიდვის იმ ვარიანტებს, რომლებიც საუკეთესოდ შეესაბამება თქვენს მოთხოვნებს.",
   paragraphs: [
-    "ჩვენი ფრეით ფორვარდერები, საბაჟო ბროკერები და ოპერაციების სპეციალისტები თითოეულ გადაზიდვას საწყისი დაგეგმვიდან მიწოდებამდე უწევენ კოორდინაციას. მარშრუტის, დოკუმენტაციისა და მიმდინარე ინფორმაციის მისაღებად გეყოლებათ ერთი საკონტაქტო პირი.",
-    "ჩვენ ვაერთიანებთ ადგილობრივ ცოდნასა და გამოცდილებას საერთაშორისო პარტნიორთა ქსელებთან თანამშრომლობასთან, რათა თქვენს ტვირთს თითოეულ ეტაპზე ჰქონდეს შესაბამისი მხარდაჭერა საჰაერო, საზღვაო, სარკინიგზო და საავტომობილო მარშრუტებზე.",
+    "ჩვენი გუნდი კოორდინაციას უწევს თითოეულ გადაზიდვას საწყისი დაგეგმვიდან მიწოდებამდე. მთელი პროცესის განმავლობაში გეყოლებათ ერთი საკონტაქტო პირი, რომელიც დაგეხმარებათ დოკუმენტაციის მოწესრიგებაში და დროულად მოგაწვდით ინფორმაციას მარშრუტისა და ტვირთის მიმდინარე სტატუსის შესახებ.",
+    "ადგილობრივი ბაზრის ცოდნის, მრავალწლიანი გამოცდილებისა და საერთაშორისო პარტნიორების ფართო ქსელის მეშვეობით გთავაზობთ თქვენს საჭიროებებზე მორგებულ საჰაერო, საზღვაო, სარკინიგზო და საავტომობილო გადაზიდვებს.",
   ],
   network: "თქვენი ტვირთისთვის საჭირო მარშრუტისა და მომსახურების შერჩევის მიზნით, ჩვენ ვთანამშრომლობთ საერთაშორისო ლოგისტიკურ პარტნიორებთან და წამყვან გადამზიდავებთან.",
 };
@@ -29,12 +29,12 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
   const ka = (await params).lang === "ka";
   return (
     <SubPage>
-      <PageIntro title={ka ? KA.title : "About us"} text={ka ? KA.text : "Air, sea, rail and road freight plus customs brokerage - one partner moving your cargo from China, Europe and beyond to your door in Georgia."} />
+      <PageIntro title={ka ? KA.title : "About us"} text={ka ? KA.text : "WEFORWARD is an international freight forwarder based in Georgia. We compare carrier rates and transit times to recommend the shipping options that best meet your needs."} />
       <Founders />
       <Facts
         paragraphs={ka ? KA.paragraphs : [
-          "Our freight forwarders, customs brokers and operations specialists coordinate each shipment from the initial plan through delivery. You have one point of contact to help manage the route, documentation and day-to-day updates.",
-          "We combine local knowledge in Georgia with an international partner network, helping your cargo move across air, sea, rail and road routes with the right support at each stage.",
+          "Our team coordinates every shipment from initial planning to final delivery. Throughout the process, you’ll have a single point of contact who will assist you with documentation and provide timely updates on your shipment’s route and status.",
+          "With local market expertise, years of experience, and an extensive network of international partners, we offer air, sea, rail, and road freight services tailored to your needs.",
         ]}
       />
       <Network intro={ka ? KA.network : "We work with international logistics partners and leading carriers to connect your cargo with the route and service it needs."} />

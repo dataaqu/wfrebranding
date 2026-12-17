@@ -36,6 +36,6 @@ export function alternates(path: string, lang: string) {
 /** Page and menu names shared by the header, footer and dock, keyed by their English text. */
 const NAMES_KA: Record<string, string> = {
   Home: "მთავარი", Company: "კომპანია", "About us": "ჩვენ შესახებ", Contact: "კონტაქტი", Career: "კარიერა", Services: "სერვისები",
-  "Track your cargo": "ტვირთის თრექინგი", Blog: "ბლოგი", FAQ: "კითხვები",
+  "Track your cargo": "ტვირთის თრექინგი", "Useful info": "სასარგებლო ინფორმაცია", Blog: "ბლოგი", FAQ: "კითხვები",
 };
 export const pageName = (en: string, lang: Lang) => (lang === "ka" ? NAMES_KA[en] ?? en : en);

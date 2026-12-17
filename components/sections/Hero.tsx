@@ -12,8 +12,8 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const HERO_CTA = "wf-sub inline-flex min-h-11 items-center justify-center gap-3 border border-white/25 bg-white/10 px-5 text-xs font-bold text-white backdrop-blur transition-colors hover:border-volt-500 hover:bg-volt-500 hover:text-ink-950";
 
 const T = {
-  en: { h1: "You deal. We deliver. Freight forwarding in Georgia.", lines: ["You deal.", "We deliver."], pre: "From the first quote to the final delivery, ", brand: "WEFORWARD", post: " coordinates your cargo across air, sea, rail and road. We bring freight forwarding, customs brokerage and logistics support together under one roof, helping businesses move goods from China, Europe and beyond to destinations across Georgia.", cta: "Track Your Cargo" },
-  ka: { h1: "შენ უკვეთავ. ჩვენ ჩამოგვაქვს. სატვირთო გადაზიდვები საქართველოში.", lines: ["შენ უკვეთავ.", "ჩვენ ჩამოგვაქვს."], pre: "პირველი შეთავაზებიდან - საბოლოო მიწოდებამდე, ", brand: "ვიფორვარდი", post: " კოორდინაციას უწევს თქვენი ტვირთის გადაადგილებას საჰაერო, საზღვაო, სარკინიგზო და საავტომობილო გზებით. ჩვენ ერთ სივრცეში ვაერთიანებთ სატვირთო გადაზიდვების ორგანიზებას, საბაჟო მომსახურებას და ლოგისტიკურ მხარდაჭერას, რითიც ვუმარტივებთ ბიზნესებს ტვირთის გადაზიდვას ჩინეთიდან, ევროპიდან და სხვა ქვეყნებიდან საქართველოს მიმართულებით.", cta: "ტვირთის თრექინგი" },
+  en: { h1: "You deal. We deliver. Freight forwarding in Georgia.", lines: ["You deal.", "We deliver."], pre: "From the first quote to final delivery, ", brand: "WEFORWARD", post: " coordinates your cargo across air, sea, rail, and road. We help businesses to ship their goods from anywhere in the world to any destination.", cta: "Track Your Cargo" },
+  ka: { h1: "შენ უკვეთავ. ჩვენ ჩამოგვაქვს. სატვირთო გადაზიდვები საქართველოში.", lines: ["შენ უკვეთავ.", "ჩვენ ჩამოგვაქვს."], pre: "პირველი შეთავაზებიდან - საბოლოო მიწოდებამდე, ", brand: "ვიფორვარდი", post: " კოორდინაციას უწევს თქვენი ტვირთის გადაადგილებას საჰაერო, საზღვაო, სარკინიგზო და სახმელეთო გზებით. ჩვენ ვუმარტივებთ ბიზნესებს ტვირთის გადაზიდვას მსოფლიოს ნებისმიერი წერტილიდან - ნებისმიერ წერტილში.", cta: "ტვირთის თრექინგი" },
 };
 
 export default function Hero() {

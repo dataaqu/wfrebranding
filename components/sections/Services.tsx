@@ -4,24 +4,25 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { Button, IconArrow, Reveal, WMark } from "@/components/brand/design-system";
 import { useLang } from "@/lib/i18n-client";
+import InsuranceNotice from "./InsuranceNotice";
 
 // Services and copy as on weforward.ge. `media` = clip in /assets/services (sources: videos/services, 1-6 in this order).
-// Shared with the /services grid.
+// Shared with the /services list.
 export const SERVICES = [
-  { title: "Road freight", text: "Move full or partial loads across regional and international road networks.", media: "road" },
+  { title: "Road freight", text: "Ship full or partial loads across regional and international road networks.", media: "road" },
   { title: "Sea freight", text: "Ship full containers or smaller consolidated loads through established ocean routes.", media: "sea" },
   { title: "Air freight", text: "For time-sensitive, high-value or urgent cargo, air freight can help reduce time in transit.", media: "air" },
-  { title: "Rail freight", text: "Rail can offer a practical balance of transit time and cost on selected trade routes.", media: "rail" },
-  { title: "Warehousing", text: "Keep goods organized between transport stages with storage and handling support.", media: "warehouse" },
+  { title: "Rail freight", text: "Rail freight offers a fast, safe and efficient way to transport cargo over long distances.", media: "rail" },
+  { title: "Warehousing", text: "We arrange safe storage and handling for your cargo.", media: "warehouse" },
   { title: "Customs brokerage", text: "Prepare for customs clearance with support on declarations and required shipping documents.", media: "customs" },
 ];
 // Georgian title and short text per service (keyed by media)
 const SERVICES_KA: Record<string, { title: string; text: string }> = {
-  road: { title: "საავტომობილო გადაზიდვა", text: "სრული ან ნაკრები ტვირთების გადაზიდვა რეგიონულ და საერთაშორისო საავტომობილო ქსელებში." },
+  road: { title: "სახმელეთო გადაზიდვა", text: "სრული ან ნაკრები ტვირთების გადაზიდვა რეგიონულ და საერთაშორისო საავტომობილო ქსელებში." },
   sea: { title: "საზღვაო გადაზიდვა", text: "სრული კონტეინერების ან მცირე, ნაკრები ტვირთების გადაზიდვა საზღვაო გზით დამკვიდრებული მარშრუტების მეშვეობით." },
   air: { title: "საჰაერო გადაზიდვა", text: "დროში შეზღუდული, მაღალი ღირებულების ან სასწრაფო ტვირთების გადაზიდვა საჰაერო გზით." },
-  rail: { title: "სარკინიგზო გადაზიდვა", text: "ტრანზიტის დროისა და ხარჯებს შორის პრაქტიკული ბალანსის მიზნით, შერჩეულ სავაჭრო მარშრუტებზე სარკინიგზო გადაზიდვა." },
-  warehouse: { title: "სასაწყობე მომსახურება", text: "სატრანსპორტო ეტაპებს შორის ტვირთის მოწესრიგებულად მართვა და დამუშავების სერვისები." },
+  rail: { title: "სარკინიგზო გადაზიდვა", text: "სარკინიგზო ტრანსპორტი შორ მანძილზე ტვირთის გადაზიდვის სწრაფი, უსაფრთხო და ეფექტიანი საშუალებაა." },
+  warehouse: { title: "სასაწყობე მომსახურება", text: "ვზრუნავთ თქვენი ტვირთის უსაფრთხო შენახვასა და დამუშავებაზე." },
   customs: { title: "საბაჟო მომსახურება", text: "საბაჟო გაფორმებისთვის საჭირო დეკლარაციებისა და სატრანსპორტო დოკუმენტების მომზადება." },
 };
 /** SERVICES in the current language. */
@@ -167,6 +168,7 @@ export default function Services() {
           <CardChrome title={services[active].title} reduce={reduce} ka={lang === "ka"} />
         </div>
       </div>
+      <InsuranceNotice className="mt-12 md:mt-16" />
     </section>
   );
 }

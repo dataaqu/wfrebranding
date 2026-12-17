@@ -10,12 +10,12 @@ import { useT } from "@/lib/i18n-client";
    each). The server renders the final values and screen readers get them as text, so without JS, for
    search engines and with reduced motion the real numbers are there. */
 
-const STATS = [100000, 12000, 40];
+const STATS = [500, 5000, 40];
 const T = {
-  en: { labels: ["Tonnes of cargo moved", "Shipments delivered", "Countries in our network"], eyebrow: "Why WEFORWARD", title: "Experience that moves business forward", text: "Since 2009, we have helped businesses move cargo across borders and through changing logistics conditions. Our team combines hands-on operational knowledge with a trusted international partner network to plan practical routes and manage the details along the way." },
-  ka: { labels: ["გადაზიდული ტვირთი, ტონა", "შესრულებული გადაზიდვა", "ქვეყნები ჩვენს ქსელში"], eyebrow: "რატომ WEFORWARD", title: "გამოცდილება, რომელიც ბიზნესს ავითარებს", text: "2009 წლიდან დღემდე, ჩვენ ვეხმარებით ბიზნესებს საზღვრებს მიღმა ტვირთის გადაზიდვასა და ცვალებად ლოგისტიკურ პირობებთან გამკლავებაში. ჩვენი გუნდი აერთიანებს პრაქტიკულ საოპერაციო გამოცდილებასა და სანდო საერთაშორისო პარტნიორთა ქსელს, რათა დაგეგმოს რეალური მარშრუტები და გზად ყველა საჭირო დეტალი მართოს." },
+  en: { labels: ["Active customers", "Shipments delivered", "Countries in our network"], eyebrow: "Why WEFORWARD?", title: "Experience that moves business forward", text: "Since 2023, we have helped businesses move cargo across borders through changing logistics conditions. Our team combines hands-on operational experience with a trusted network of international partners to deliver international freight services." },
+  ka: { labels: ["აქტიური მომხმარებლები", "განხორციელებული გადაზიდვა", "ქვეყნები ჩვენს ქსელში"], eyebrow: "რატომ ვიფორვარდი?", title: "გამოცდილება, რომელიც ბიზნესს ავითარებს", text: "2023 წლიდან დღემდე, ჩვენ ვეხმარებით ბიზნესებს საზღვრებს მიღმა ტვირთის გადაზიდვასა და ცვალებად ლოგისტიკურ პირობებთან გამკლავებაში. ჩვენი გუნდი აერთიანებს პრაქტიკულ საოპერაციო გამოცდილებასა და სანდო საერთაშორისო პარტნიორთა ქსელს, რისი მეშვეობითაც უზრუნველყოფს საერთაშორისო გადაზიდვების განხორციელებას." },
 };
-const fmt = (n: number) => Math.round(n).toLocaleString("en-US"); // 100,000
+const fmt = (n: number) => String(Math.round(n)); // 5000, as written in the copy
 
 const Plus = () => <span className="ml-1 align-top text-[0.5em] leading-none text-volt-500">+</span>;
 

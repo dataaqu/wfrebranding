@@ -295,14 +295,14 @@ export function chamfer(size = 32, corner: "tr" | "bl" | "br" | "tl" = "tr"): Re
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */
 /* ------------------------------------------------------------------ */
-export function Button({ children, id, variant = "lime", type = "button", href, onClick }: { children: React.ReactNode; id: string; variant?: "lime" | "purple" | "ghost"; type?: "button" | "submit"; href?: string; onClick?: () => void }) {
+export function Button({ children, id, variant = "lime", type = "button", href, onClick, className = "" }: { children: React.ReactNode; id: string; variant?: "lime" | "purple" | "ghost"; type?: "button" | "submit"; href?: string; onClick?: () => void; className?: string }) {
   const reduce = useReducedMotion();
   const styles = {
     lime: "bg-volt-500 text-ink-950 hover:bg-volt-400",
     purple: "bg-brand-500 text-white hover:bg-brand-400",
     ghost: "border border-white/40 text-white hover:border-white",
   }[variant];
-  const cls = `wf-sub inline-flex min-h-12 shrink-0 whitespace-nowrap items-center justify-center gap-3 rounded-btn px-6 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt-500 ${styles}`;
+  const cls = `wf-sub inline-flex min-h-12 shrink-0 whitespace-nowrap items-center justify-center gap-3 rounded-btn px-6 text-[13px] font-bold transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt-500 ${styles} ${className}`;
   const tap = reduce ? undefined : { scale: 0.98 };
   const lang = useLang();
   if (href) {

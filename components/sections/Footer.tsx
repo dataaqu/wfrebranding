@@ -8,7 +8,7 @@ import { cubicBezier, motion, useReducedMotion, type Variants } from "motion/rea
 // Contact details as published on weforward.ge.
 const NAVY = "#04042b";
 // same pages as the header nav (sub-pages listed after their parent)
-const EXPLORE: [string, string][] = [["About us", "/about"], ["Career", "/career"], ["Services", "/services"], ["Track your cargo", "/track"], ["Blog", "/blog"], ["Contact", "/contact"]];
+const EXPLORE: [string, string][] = [["About us", "/about"], ["Career", "/career"], ["Services", "/services"], ["Track your cargo", "/track"], ["Useful info", "/useful-info"], ["Blog", "/blog"], ["FAQ", "/faq"], ["Contact", "/contact"]];
 
 /** Fast scroll to the top with a slow landing (≈0.6-1.15s by distance),
  *  cancelled as soon as the visitor scrolls, touches or presses a key. */
