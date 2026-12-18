@@ -29,7 +29,7 @@ const T = {
 const NAVY = "#04042b";
 // Brandbook-style solid icon: speech bubble with two text lines cut out
 const BUBBLE = "M5 3h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9.5L5 21v-4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 4v2h10V7H7Zm0 4v2h7v-2H7Z";
-const BTN = 56; // launcher size (px) — the panel grows out of a square this big
+const BTN = 48; // launcher size (px) — the panel grows out of a square this big
 // The drop shadow is a filter: with the clip changing every frame it would be re-rasterised each frame and
 // drop the animation to ~15 fps, so it is only on while the panel rests open.
 const SHADOW = "drop-shadow(0 24px 48px rgba(4,4,43,0.28))";
@@ -130,7 +130,7 @@ export default function QuickContact() {
     <>
       {/* panel: sits just above the launcher; hidden (and clipped down to the button's corner) while closed */}
       <div ref={panel} id="quick-contact" role="dialog" aria-modal="false" aria-labelledby="quick-contact-title"
-        className="fixed bottom-[84px] right-4 z-[55] w-[min(380px,calc(100vw-32px))] md:bottom-[96px] md:right-6"
+        className="fixed bottom-[76px] right-4 z-[55] w-[min(380px,calc(100vw-32px))] lg:right-2"
         style={{ visibility: "hidden" }}>
         <div className="flex max-h-[min(640px,calc(100svh-120px))] flex-col overflow-hidden bg-white" style={chamfer(22, "tr")}>
           {/* header */}
@@ -188,14 +188,15 @@ export default function QuickContact() {
         </div>
       </div>
 
-      {/* launcher */}
+      {/* launcher: same size, shape, colour and distance from the edge as the site dock button, bottom left (floating-dock.tsx);
+          48px + 8px stays inside the 64px page margin from lg up, so neither covers the content */}
       <button ref={launcher} type="button" aria-label={open ? t.close : t.open} aria-expanded={open} aria-controls="quick-contact"
         onClick={() => setOpen((o) => !o)}
-        className="group fixed bottom-4 right-4 z-[55] isolate grid h-14 w-14 place-items-center text-white transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt-500 md:bottom-6 md:right-6"
+        className="group fixed bottom-4 right-4 z-[55] isolate grid h-12 w-12 place-items-center text-white transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt-500 lg:right-2"
         style={{ opacity: 0, visibility: ready ? "visible" : "hidden" }}>
         {/* the cut-corner fill lives on its own layer: the entrance animation's revert() clears the button's
             inline style, which used to take the clip-path (and so the brand corner) with it */}
-        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-500 transition-colors duration-200 group-hover:bg-brand-400" style={chamfer(14, "tr")} />
+        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-500 transition-colors duration-200 group-hover:bg-brand-400" style={chamfer(12, "tr")} />
         <svg viewBox="0 0 24 24" className="qc-bubble col-start-1 row-start-1 h-6 w-6" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={BUBBLE} /></svg>
         <svg viewBox="0 0 24 24" className="qc-cross col-start-1 row-start-1 h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" aria-hidden="true" style={{ opacity: 0 }}><path d="M6 6l12 12M18 6 6 18" /></svg>
       </button>

@@ -5,7 +5,7 @@ import { Reveal, WMark, chamfer } from "@/components/brand/design-system";
 import { useT } from "@/lib/i18n-client";
 
 /* Insurance is not a service of its own: it comes with every shipment, so it reads as an announcement
-   strip next to the services (on /services and in the home services section). */
+   strip below the services, on /services only. */
 const T = {
   en: { label: "Insurance services", text: "Every shipment is covered by international insurance." },
   ka: { label: "სადაზღვევო მომსახურება", text: "ჩვენთან თითოეული ტვირთი საერთაშორისო დაზღვევით არის დაცული." },

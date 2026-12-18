@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import NextLink from "next/link";
 import { Link, useLang } from "@/lib/i18n-client";
 import { localize, pageName, stripLang } from "@/lib/i18n";
@@ -8,6 +8,7 @@ import { usePathname } from "next/navigation";
 import { useReducedMotion } from "motion/react";
 import { animate, createAnimatable, cubicBezier, utils } from "animejs";
 import { Button, IconArrow, LogoHorizontal, chamfer } from "@/components/brand/design-system";
+import MobileMenu, { Burger } from "./MobileMenu";
 
 const LANG_ITEMS = [{ code: "en", name: "EN" }, { code: "ka", name: "KA" }] as const;
 
@@ -25,12 +26,15 @@ export const NAV: NavItem[] = [
   { label: "Blog", href: "/blog" },
   { label: "FAQ", href: "/faq" },
 ];
+// the burger menu has no dropdowns: every page in one list, the company pages without their parent
+const MENU = [...NAV[0].children!.slice(0, 1), ...NAV.slice(1), ...NAV[0].children!.slice(1).reverse()].map(({ label, href }) => ({ label, href }));
 const SHADOW = { textShadow: "0 1px 10px rgba(4,4,43,0.45)" };
 
 /** Site header (Flexport-style): fixed; slides away on scroll down, back in on scroll up with a solid navy
  *  bar. Over the home hero it starts transparent (with a navy fade for legibility on the video); `solid`
  *  pages without a dark hero keep the navy bar from the start. Nav hover: a small lime square jumps to the
- *  centre of the hovered item with a slight overshoot and fades out where it is when the pointer leaves. */
+ *  centre of the hovered item with a slight overshoot and fades out where it is when the pointer leaves.
+ *  Below lg the bar never slides away and the nav lives in a burger menu (MobileMenu), and on phones so does the quote button. */
 export default function Header({ solid: alwaysSolid = false }: { solid?: boolean }) {
   const reduce = useReducedMotion();
   const pathname = stripLang(usePathname());
@@ -38,16 +42,19 @@ export default function Header({ solid: alwaysSolid = false }: { solid?: boolean
   const headerRef = useRef<HTMLElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const navDot = useRef<HTMLSpanElement>(null);
+  const [menu, setMenu] = useState(false); // burger menu, below lg
+  const closeMenu = useCallback(() => setMenu(false), []);
 
   useEffect(() => {
     const header = headerRef.current!, bar = header.querySelector<HTMLElement>(".wf-header-bg")!;
     const scrim = header.querySelector<HTMLElement>(".wf-header-scrim"); // only over the home hero
     let lastY = window.scrollY, hidden = false, solid = alwaysSolid;
+    const wide = matchMedia("(min-width: 1024px)"); // below lg the bar stays put, so the burger menu is always in reach
     const onScroll = () => {
       const y = window.scrollY, dy = y - lastY;
       const wantSolid = alwaysSolid || y > 40;
       if (Math.abs(dy) >= 4) {
-        const wantHidden = dy > 0 && y > 120;
+        const wantHidden = wide.matches && dy > 0 && y > 120;
         if (wantHidden !== hidden) {
           hidden = wantHidden;
           if (reduce) utils.set(header, { y: hidden ? "-100%" : "0%" });
@@ -89,9 +96,11 @@ export default function Header({ solid: alwaysSolid = false }: { solid?: boolean
   }, [reduce]);
 
   return (
-    <header ref={headerRef} id="header" className="fixed inset-x-0 top-0 z-40">
+    <>
+    {/* above the open menu (z-60), and both above the dock and the chat button */}
+    <header ref={headerRef} id="header" className={`fixed inset-x-0 top-0 ${menu ? "z-[61]" : "z-40"}`}>
       {/* the hero video changes colour scene to scene: a navy fade behind the bar keeps logo and links readable on any frame */}
-      {!alwaysSolid && <div aria-hidden="true" className="wf-header-scrim pointer-events-none absolute inset-x-0 top-0 h-40" style={{ background: "linear-gradient(180deg, rgba(4,4,43,0.75) 0%, rgba(4,4,43,0.45) 50%, rgba(4,4,43,0) 100%)" }} />}
+      {!alwaysSolid && <div aria-hidden="true" className={`wf-header-scrim pointer-events-none absolute inset-x-0 top-0 h-40 ${menu ? "invisible" : ""}`} style={{ background: "linear-gradient(180deg, rgba(4,4,43,0.75) 0%, rgba(4,4,43,0.45) 50%, rgba(4,4,43,0) 100%)" }} />}
       <div aria-hidden="true" className="wf-header-bg absolute inset-0" style={{ background: "#04042b", opacity: alwaysSolid ? 1 : 0 }} />
       <div className="relative mx-auto flex h-20 max-w-[1600px] items-center justify-between gap-3 px-5 md:gap-6 md:px-10 lg:gap-4 lg:px-6 xl:gap-6 xl:px-16">{/* tighter at 1024–1279 so the nav items + CTA fit */}
         <Link href="/" aria-label={lang === "ka" ? "WEFORWARD - მთავარი" : "WEFORWARD home"}>{lang === "ka"
@@ -167,9 +176,12 @@ export default function Header({ solid: alwaysSolid = false }: { solid?: boolean
               </ul>
             </div>
           </div>
-          <Button id="nav-quote" href="/quote" variant="purple" className="max-sm:px-4">{lang === "ka" ? <><span className="hidden 2xl:inline">მიიღეთ შეთავაზება</span><span className="2xl:hidden">შეთავაზება</span></> : <><span className="sm:hidden">Inquiry</span><span className="hidden sm:inline">Get inquiry</span></>}<span className="hidden sm:inline-flex"><IconArrow /></span></Button>{/* short Georgian label below 2xl, where it would not fit */}
+          <Button id="nav-quote" href="/quote" variant="purple" className="max-md:hidden">{lang === "ka" ? <><span className="hidden 2xl:inline">მიიღეთ შეთავაზება</span><span className="2xl:hidden">შეთავაზება</span></> : "Get inquiry"} <IconArrow /></Button>{/* short Georgian label below 2xl, where it would not fit */}
+          <Burger open={menu} onClick={() => setMenu((o) => !o)} />
         </div>
       </div>
     </header>
+    <MobileMenu open={menu} onClose={closeMenu} links={MENU} pathname={pathname} />
+    </>
   );
 }

@@ -1,29 +1,17 @@
 "use client";
 import { useLang } from "@/lib/i18n-client";
 /**
- * WEFORWARD: restyled to the brandbook - square shapes with the 45° cut corner (chamfer) instead of
- * rounded ones: Navy #04042b panel with a hairline edge, Accent Purple #644ff2 icon tiles that turn
- * Lime #d5f476 with a navy glyph on hover/focus, lime tooltip in Loos Wide caps. The magnification
- * motion is the Aceternity source as-is. Icons take their colour from the tile (currentColor).
- *
- * Note: Use position fixed according to your needs
- * Desktop navbar is better positioned at the bottom
- * Mobile navbar is better positioned at bottom right.
+ * Site dock, from the Aceternity Floating Dock's mobile version, used at every width: a small button that
+ * unfolds the links upwards and folds them away again. WEFORWARD brandbook shapes and colours: square with
+ * the 45° cut corner, Navy #04042b panel with a hairline edge, Accent Purple #644ff2 tiles that turn Lime
+ * #d5f476 with a navy glyph on hover/focus. Icons take their colour from the tile (currentColor).
  **/
 
 import { cn } from "@/lib/utils";
 import { chamfer } from "@/components/brand/design-system";
-import { IconLayoutNavbarCollapse } from "@tabler/icons-react";
-import {
-  AnimatePresence,
-  MotionValue,
-  motion,
-  useMotionValue,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 
 // icon tile: brand purple, lime with a navy glyph on hover; square with the brand's cut corner
 const TILE = "flex items-center justify-center bg-brand-500 text-white transition-colors duration-200 hover:bg-volt-500 hover:text-ink-950";
@@ -40,23 +28,6 @@ function Frame({ cut }: { cut: number }) {
 
 export const FloatingDock = ({
   items,
-  desktopClassName,
-  mobileClassName,
-}: {
-  items: { title: string; icon: React.ReactNode; href: string }[];
-  desktopClassName?: string;
-  mobileClassName?: string;
-}) => {
-  return (
-    <>
-      <FloatingDockDesktop items={items} className={desktopClassName} />
-      <FloatingDockMobile items={items} className={mobileClassName} />
-    </>
-  );
-};
-
-const FloatingDockMobile = ({
-  items,
   className,
 }: {
   items: { title: string; icon: React.ReactNode; href: string }[];
@@ -64,17 +35,18 @@ const FloatingDockMobile = ({
 }) => {
   const [open, setOpen] = useState(false);
   return (
-    <div className={cn("relative block md:hidden", className)}>
+    <div className={cn("relative", className)}>
       <AnimatePresence>
         {open && (
           <motion.div
             layoutId="nav"
-            className="absolute bottom-full left-[-6px] isolate mb-2 flex flex-col gap-2 p-1.5"
+            className="absolute bottom-full left-[-4px] isolate mb-2 flex flex-col gap-2 p-1.5"
           >
-            <Frame cut={10} />{/* navy panel like the desktop dock, so the tiles read on any section */}
+            <Frame cut={10} />{/* navy panel, so the tiles read on any section */}
             {items.map((item, idx) => (
               <motion.div
                 key={item.title}
+                className="group relative"
                 initial={{ opacity: 0, y: 10 }}
                 animate={{
                   opacity: 1,
@@ -93,11 +65,13 @@ const FloatingDockMobile = ({
                   href={item.href}
                   key={item.title}
                   aria-label={item.title}
-                  className={TILE + " h-11 w-11"}
+                  className={TILE + " h-11 w-11 focus-visible:bg-volt-500 focus-visible:text-ink-950 focus-visible:outline-none"}
                   style={chamfer(8, "tr")}
                 >
                   <div className="h-5 w-5">{item.icon}</div>
                 </a>
+                {/* page name beside the tile, for mouse and keyboard; outside the link so its cut corner can't clip it */}
+                <span aria-hidden="true" className="wf-sub pointer-events-none absolute left-full top-1/2 ml-3.5 hidden -translate-y-1/2 whitespace-pre bg-volt-500 px-2.5 py-1.5 text-[11px] font-bold text-ink-950 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 md:block" style={chamfer(6, "tr")}>{item.title}</span>
               </motion.div>
             ))}
           </motion.div>
@@ -108,130 +82,13 @@ const FloatingDockMobile = ({
         onClick={() => setOpen(!open)}
         aria-label={useLang() === "ka" ? (open ? "ნავიგაციის დახურვა" : "ნავიგაციის გახსნა") : open ? "Close site navigation" : "Open site navigation"}
         aria-expanded={open}
-        className="relative isolate flex h-11 w-11 items-center justify-center text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt-500"
+        className="group/btn relative isolate grid h-12 w-12 place-items-center text-white transition-transform duration-200 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-volt-500"
       >
-        <Frame cut={10} />
-        <IconLayoutNavbarCollapse className={cn("h-5 w-5 transition-transform duration-200", open && "rotate-180")} />
+        {/* twin of the quick-contact launcher, bottom right (QuickContact.tsx): keep size, cut, colours and glyph weight the same */}
+        <span aria-hidden="true" className="absolute inset-0 -z-10 bg-brand-500 transition-colors duration-200 group-hover/btn:bg-brand-400" style={chamfer(12, "tr")} />
+        <svg viewBox="0 0 24 24" className={cn("col-start-1 row-start-1 h-6 w-6 transition duration-200", open && "rotate-90 scale-50 opacity-0")} fill="currentColor" aria-hidden="true"><path d="M3.5 3.5h7v7h-7zM13.5 3.5h7v7h-7zM3.5 13.5h7v7h-7zM13.5 13.5h7v7h-7z" /></svg>
+        <svg viewBox="0 0 24 24" className={cn("col-start-1 row-start-1 h-6 w-6 transition duration-200", !open && "-rotate-90 scale-50 opacity-0")} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="square" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
       </button>
     </div>
   );
 };
-
-const FloatingDockDesktop = ({
-  items,
-  className,
-}: {
-  items: { title: string; icon: React.ReactNode; href: string }[];
-  className?: string;
-}) => {
-  let mouseX = useMotionValue(Infinity);
-  return (
-    <motion.div
-      onMouseMove={(e) => mouseX.set(e.pageX)}
-      onMouseLeave={() => mouseX.set(Infinity)}
-      className={cn(
-        "relative isolate mx-auto hidden h-16 items-end gap-3 px-3 pb-3 md:flex",
-        className,
-      )}
-    >
-      <Frame cut={16} />
-      {items.map((item) => (
-        <IconContainer mouseX={mouseX} key={item.title} {...item} />
-      ))}
-    </motion.div>
-  );
-};
-
-function IconContainer({
-  mouseX,
-  title,
-  icon,
-  href,
-}: {
-  mouseX: MotionValue;
-  title: string;
-  icon: React.ReactNode;
-  href: string;
-}) {
-  let ref = useRef<HTMLDivElement>(null);
-
-  let distance = useTransform(mouseX, (val) => {
-    let bounds = ref.current?.getBoundingClientRect() ?? { x: 0, width: 0 };
-
-    return val - bounds.x - bounds.width / 2;
-  });
-
-  let widthTransform = useTransform(distance, [-150, 0, 150], [40, 80, 40]);
-  let heightTransform = useTransform(distance, [-150, 0, 150], [40, 80, 40]);
-
-  let widthTransformIcon = useTransform(distance, [-150, 0, 150], [20, 40, 20]);
-  let heightTransformIcon = useTransform(
-    distance,
-    [-150, 0, 150],
-    [20, 40, 20],
-  );
-
-  let width = useSpring(widthTransform, {
-    mass: 0.1,
-    stiffness: 150,
-    damping: 12,
-  });
-  let height = useSpring(heightTransform, {
-    mass: 0.1,
-    stiffness: 150,
-    damping: 12,
-  });
-
-  let widthIcon = useSpring(widthTransformIcon, {
-    mass: 0.1,
-    stiffness: 150,
-    damping: 12,
-  });
-  let heightIcon = useSpring(heightTransformIcon, {
-    mass: 0.1,
-    stiffness: 150,
-    damping: 12,
-  });
-
-  const [hovered, setHovered] = useState(false);
-
-  return (
-    <a
-      href={href}
-      aria-label={title}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      onFocus={() => setHovered(true)}
-      onBlur={() => setHovered(false)}
-      className="group relative block focus-visible:outline-none"
-    >
-      {/* tooltip sits outside the tile so the tile's cut corner can't clip it */}
-      <AnimatePresence>
-        {hovered && (
-          <motion.div
-            initial={{ opacity: 0, y: 10, x: "-50%" }}
-            animate={{ opacity: 1, y: 0, x: "-50%" }}
-            exit={{ opacity: 0, y: 2, x: "-50%" }}
-            aria-hidden="true"
-            className="wf-sub pointer-events-none absolute bottom-full left-1/2 mb-2.5 w-fit whitespace-pre bg-volt-500 px-2.5 py-1 text-[10px] font-bold text-ink-950"
-            style={chamfer(6, "br")}
-          >
-            {title}
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <motion.div
-        ref={ref}
-        style={{ width, height, ...chamfer(10, "tr") }}
-        className={TILE + " group-focus-visible:bg-volt-500 group-focus-visible:text-ink-950"}
-      >
-        <motion.div
-          style={{ width: widthIcon, height: heightIcon }}
-          className="flex items-center justify-center"
-        >
-          {icon}
-        </motion.div>
-      </motion.div>
-    </a>
-  );
-}

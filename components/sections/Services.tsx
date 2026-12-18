@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
 import { Button, IconArrow, Reveal, WMark } from "@/components/brand/design-system";
 import { useLang } from "@/lib/i18n-client";
-import InsuranceNotice from "./InsuranceNotice";
 
 // Services and copy as on weforward.ge. `media` = clip in /assets/services (sources: videos/services, 1-6 in this order).
 // Shared with the /services list.
@@ -168,7 +167,6 @@ export default function Services() {
           <CardChrome title={services[active].title} reduce={reduce} ka={lang === "ka"} />
         </div>
       </div>
-      <InsuranceNotice className="mt-12 md:mt-16" />
     </section>
   );
 }

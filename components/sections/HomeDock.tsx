@@ -12,8 +12,7 @@ import { useLang } from "@/lib/i18n-client";
 
 /* Site dock (Aceternity Floating Dock) on every page: Home plus the header's links, each with its icon
    (the link to the page you are on is left out). Hidden at the top of the page; on the first scroll it springs up from the bottom, and it leaves again back at the top.
-   Bottom centre on desktop; bottom left on phones (the quick-contact button owns bottom right).
-   The dock keeps the Aceternity source's shapes and motion 1:1, in brandbook colours (see floating-dock.tsx). */
+   Bottom left at every width (the quick-contact button owns bottom right), folded until clicked (see floating-dock.tsx). */
 
 const ICON = "h-full w-full"; // colour comes from the dock tile (white, navy on hover)
 const ICONS: Record<string, React.ReactNode> = {
@@ -53,7 +52,7 @@ export default function HomeDock() {
 
   if (pathname === "/soon") return null; // the holding page has no site navigation
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-start px-4 md:bottom-6 md:justify-center">
+    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-start px-4 lg:px-2">
       <AnimatePresence>
         {shown && ready && (
           <motion.nav
