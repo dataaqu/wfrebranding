@@ -21,6 +21,6 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // pages only: skip Next internals, API routes and any file with an extension (assets, icons, robots…)
-  matcher: ["/((?!_next/|api/|.*\\..*).*)"],
+  // pages only: skip Next internals, API routes, the admin panel and any file with an extension (assets, icons, robots…)
+  matcher: ["/((?!_next/|api/|admin(?:/|$)|.*\\..*).*)"],
 };

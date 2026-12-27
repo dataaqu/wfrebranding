@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
-import { alternates } from "@/lib/i18n";
+import { formatPostDate } from "@/lib/blog";
+import { alternates, type Lang } from "@/lib/i18n";
+import { TYPE_NAMES, lines } from "@/lib/jobs";
+import { listJobs } from "@/lib/server/jobs";
 import SubPage from "@/components/sections/SubPage";
 import PageIntro from "@/components/sections/PageIntro";
 import EmptyState from "@/components/sections/EmptyState";
-import Jobs, { type Job } from "@/components/sections/Jobs";
+import Jobs from "@/components/sections/Jobs";
 import CvUpload from "@/components/sections/CvUpload";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
@@ -15,19 +18,15 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
   };
 }
 
-// Openings per language. Empty until the real ones are connected (they will come from a CMS):
-// with no openings the page shows the "no open positions" panel and the CV form stays below it.
-const JOBS_EN: Job[] = [];
-const JOBS_KA: Job[] = [];
-
-export default async function CareerPage({ params }: { params: Promise<{ lang: string }> }) {
-  const ka = (await params).lang === "ka";
-  const JOBS = ka ? JOBS_KA : JOBS_EN;
+export default async function CareerPage({ params }: { params: Promise<{ lang: Lang }> }) {
+  const { lang } = await params, ka = lang === "ka", open = await listJobs(lang);
+  const jobs = open.map((j) => ({ id: j.id, slug: j.slug, title: j.title, summary: lines(j.description)[0] ?? "",
+    tags: [j.team, j.location, TYPE_NAMES[lang][j.type], j.deadline ? `${ka ? "ბოლო ვადა" : "Apply by"}: ${formatPostDate(j.deadline, lang)}` : ""].filter(Boolean) }));
   return (
     <SubPage>
       <PageIntro title={ka ? "კარიერა" : "Career"} text={ka ? "შემოუერთდი შენი ტვირთის მიღმა მყოფ გუნდს." : "Join the team behind your cargo."} />
-      {JOBS.length ? (
-        <Jobs jobs={JOBS} />
+      {jobs.length ? (
+        <Jobs jobs={jobs} />
       ) : (
         <EmptyState
           title={ka ? "ამჟამად ღია ვაკანსია არ არის" : "No open positions right now"}
@@ -37,7 +36,7 @@ export default async function CareerPage({ params }: { params: Promise<{ lang: s
           cta={{ label: ka ? "რეზიუმეს გაგზავნა" : "Send your CV", href: "#cv" }}
         />
       )}
-      <CvUpload positions={JOBS.map((j) => j.title)} />
+      <CvUpload jobs={jobs.map(({ id, title }) => ({ id, title }))} />
     </SubPage>
   );
 }

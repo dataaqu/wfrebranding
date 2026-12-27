@@ -3,11 +3,12 @@ import "../globals.css";
 import { notFound } from "next/navigation";
 import { LANGS, isLang } from "@/lib/i18n";
 import { LangProvider } from "@/lib/i18n-client";
+import { SITE_URL } from "@/lib/site";
 import QuickContact from "@/components/sections/QuickContact";
 import HomeDock from "@/components/sections/HomeDock";
 import ReloadScript from "@/components/ReloadScript";
 // metadataBase: absolute URLs for canonical links (each page sets its own canonical path)
-export const metadata: Metadata = { metadataBase: new URL("https://weforward.ge"), title: "WEFORWARD - You deal. We deliver.", description: "Air, sea, rail and road freight plus customs brokerage from Georgia to the world." };
+export const metadata: Metadata = { metadataBase: new URL(SITE_URL), title: "WEFORWARD - You deal. We deliver.", description: "Air, sea, rail and road freight plus customs brokerage from Georgia to the world." };
 // every page exists in English (plain URLs, rewritten to /en by proxy.ts) and Georgian (/ka)
 export const dynamicParams = false;
 export function generateStaticParams() { return LANGS.map((lang) => ({ lang })); }

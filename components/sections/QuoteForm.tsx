@@ -5,10 +5,11 @@ import { createPortal } from "react-dom";
 import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
 import { chamfer, WMark } from "@/components/brand/design-system";
 import dotmap from "@/data/dotmap.json";
+import { FORM_ERRORS, sendForm } from "@/lib/forms";
 import { useLang } from "@/lib/i18n-client";
+import FormConsent from "./FormConsent";
 
-// /quote: the quote request form. Front-end only for now: submit validates and shows a confirmation,
-// nothing is sent until a backend is connected (see onSubmit).
+// /quote: the quote request form. The paper plane takes off once the request is really stored (app/api/forms).
 const NAVY = "#04042b", PURPLE = "#644ff2", LIME = "#d5f476";
 
 const PaperPlane = ({ className = "h-4 w-4" }: { className?: string }) => (
@@ -89,7 +90,9 @@ const T = {
 
 export default function QuoteForm() {
   const reduce = useReducedMotion();
-  const t = T[useLang()];
+  const lang = useLang(), t = T[lang];
+  const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState("");
   const [sent, setSent] = useState<{ first: string; email: string } | null>(null);
   const [flight, setFlight] = useState<{ from: DOMRect; first: string; email: string } | null>(null);
   const planeRef = useRef<HTMLSpanElement>(null);
@@ -100,10 +103,13 @@ export default function QuoteForm() {
   const LABEL = "mb-2 block text-[13px] font-medium text-[#04042b]";
   const Req = () => <span aria-hidden="true" style={{ color: PURPLE }}> *</span>;
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    // TODO: send `f` to the quote endpoint once it exists.
+    setSending(true); setFailed("");
+    const r = await sendForm("quote", lang, f);
+    setSending(false);
+    if (r !== "ok") { setFailed(FORM_ERRORS[lang][r]); return; }
     const data = { first: String(f.get("first") || ""), email: String(f.get("email") || "") };
     const rect = planeRef.current?.getBoundingClientRect();
     if (reduce || !rect) setSent(data);
@@ -144,7 +150,7 @@ export default function QuoteForm() {
               </motion.div>
             ) : (
               <motion.form key="form" onSubmit={onSubmit} initial={reduce ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduce ? undefined : { opacity: 0, y: -8 }} transition={{ duration: 0.25 }}
-                className="grid gap-5 sm:grid-cols-2">
+                className="relative grid gap-5 sm:grid-cols-2">
                 <label className="sm:col-span-2"><span className={LABEL}>{t.email}<Req /></span>
                   <input name="email" type="email" required autoComplete="email" placeholder="name@company.com" className={FIELD} /></label>
                 <label><span className={LABEL}>{t.first}<Req /></span>
@@ -154,13 +160,15 @@ export default function QuoteForm() {
                 <label className="sm:col-span-2"><span className={LABEL}>{t.company} <span className="font-normal text-[#9a99ad]">{t.optional}</span></span>
                   <input name="company" autoComplete="organization" placeholder={t.companyPh} className={FIELD} /></label>
                 <label className="sm:col-span-2"><span className={LABEL}>{t.what}</span>
-                  <textarea name="message" rows={4} placeholder={t.whatPh}
+                  <textarea name="message" rows={4} maxLength={5000} placeholder={t.whatPh}
                     className={`${FIELD} h-auto resize-none py-3 leading-6 max-sm:min-h-48`} /></label>
                 <div className="sm:col-span-2">
-                  <button type="submit" disabled={!!flight} className="group flex h-12 w-full items-center justify-center gap-2 text-[14px] font-medium bg-[#04042b] text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#644ff2] active:scale-[0.99]">
-                    {flight ? t.sending : t.send}
+                  <button type="submit" disabled={sending || !!flight} className="group flex h-12 w-full items-center justify-center gap-2 text-[14px] font-medium bg-[#04042b] text-white transition-[background-color,transform] duration-150 ease-out hover:bg-[#644ff2] active:scale-[0.99]">
+                    {sending || flight ? t.sending : t.send}
                     <span ref={planeRef} className={`inline-block h-[18px] w-[18px] transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 ${flight ? "opacity-0" : ""}`}><PaperPlane className="h-full w-full" /></span>
                   </button>
+                  <p role="alert" className="mt-3 text-[13px] text-[#c4262e] empty:hidden">{failed}</p>
+                  <FormConsent kind="quote" className="mt-3" />
                 </div>
               </motion.form>
             )}

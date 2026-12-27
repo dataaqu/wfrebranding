@@ -3,11 +3,11 @@
 import { Link, useLang } from "@/lib/i18n-client";
 import { motion, useReducedMotion } from "motion/react";
 import { Reveal, chamfer } from "@/components/brand/design-system";
-import { POSTS, formatPostDate, type Post } from "@/lib/blog";
+import { formatPostDate, mediaSet, mediaSrc, type Post } from "@/lib/blog";
 
 /* Blog cards. The newest post leads as a large card; the next ones sit beside it as compact rows.
-   Used on the home page (latest four + "See more") and on /blog. Posts come from lib/blog.ts (empty for now),
-   and cards don't open an article yet — there are no post pages until the real content exists. */
+   Used on the home page (latest four + "See more") and on /blog. The whole card opens the article: the link in
+   its title is stretched over the card. */
 
 const NAVY = "#04042b";
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
@@ -21,10 +21,12 @@ function Meta({ p }: { p: Post }) {
   );
 }
 
+const Title = ({ p }: { p: Post }) => <Link href={`/blog/${p.slug}`} className="outline-none after:absolute after:inset-0 after:z-10 focus-visible:underline">{p.title}</Link>;
+
 /** Hairline frame with the brand's cut corner (frame = 1px of the outer layer); purple on hover. */
 function Frame({ children, className = "", cut = 24 }: { children: React.ReactNode; className?: string; cut?: number }) {
   return (
-    <div className={`group h-full bg-[#e9e7f4] p-px transition-colors duration-300 [@media(hover:hover)]:hover:bg-brand-500 ${className}`} style={chamfer(cut, "tr")}>
+    <div className={`group relative h-full bg-[#e9e7f4] p-px transition-colors duration-300 [@media(hover:hover)]:hover:bg-brand-500 ${className}`} style={chamfer(cut, "tr")}>
       <article className="flex h-full bg-white" style={chamfer(cut - 1, "tr")}>{children}</article>
     </div>
   );
@@ -34,8 +36,8 @@ function Photo({ p, className }: { p: Post; className: string }) {
   return (
     <div className={`relative shrink-0 overflow-hidden bg-[#0b0b1f] ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={p.image} alt="" loading="lazy" decoding="async"
-        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:group-hover:scale-[1.05]" />
+      {p.cover && <img src={mediaSrc(p.cover)} srcSet={mediaSet(p.cover)} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 760px" alt={p.coverAlt} loading="lazy" decoding="async"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] [@media(hover:hover)]:group-hover:scale-[1.05]" />}
     </div>
   );
 }
@@ -47,7 +49,7 @@ function Featured({ p }: { p: Post }) {
         <Photo p={p} className="aspect-[16/10] w-full" />
         <div className="flex flex-1 flex-col p-6 md:p-8">
           <Meta p={p} />
-          <h3 className="mt-4 text-2xl font-medium leading-tight tracking-tight md:text-[2rem]" style={{ color: NAVY }}>{p.title}</h3>
+          <h3 className="mt-4 text-2xl font-medium leading-tight tracking-tight md:text-[2rem]" style={{ color: NAVY }}><Title p={p} /></h3>
           <p className="mt-3 max-w-xl text-[15px] leading-7 text-[#4b4b66]">{p.excerpt}</p>
         </div>
       </div>
@@ -62,7 +64,7 @@ function Row({ p }: { p: Post }) {
         <Photo p={p} className="aspect-[16/10] w-full sm:aspect-auto sm:w-[38%]" />
         <div className="flex flex-1 flex-col justify-center p-5 md:p-6">
           <Meta p={p} />
-          <h3 className="mt-3 text-lg font-medium leading-snug tracking-tight md:text-xl" style={{ color: NAVY }}>{p.title}</h3>
+          <h3 className="mt-3 text-lg font-medium leading-snug tracking-tight md:text-xl" style={{ color: NAVY }}><Title p={p} /></h3>
           <p className="mt-2 line-clamp-2 text-[14px] leading-6 text-[#4b4b66]">{p.excerpt}</p>
         </div>
       </div>
@@ -88,7 +90,7 @@ function Card({ p }: { p: Post }) {
         <Photo p={p} className="aspect-[16/10] w-full" />
         <div className="flex flex-1 flex-col p-6">
           <Meta p={p} />
-          <h3 className="mt-3 text-xl font-medium leading-snug tracking-tight" style={{ color: NAVY }}>{p.title}</h3>
+          <h3 className="mt-3 text-xl font-medium leading-snug tracking-tight" style={{ color: NAVY }}><Title p={p} /></h3>
           <p className="mt-2 line-clamp-3 text-[14px] leading-6 text-[#4b4b66]">{p.excerpt}</p>
         </div>
       </div>
@@ -129,8 +131,9 @@ export function Pagination({ page, pages }: { page: number; pages: number }) {
   );
 }
 
-/** Newest post large on the left, the next three stacked on the right (stacked under it on phones). */
+/** Newest post large on the left, the next three stacked on the right (stacked under it on phones); up to three: plain cards. */
 function PostsLayout({ posts }: { posts: Post[] }) {
+  if (posts.length < 4) return <PostsGrid posts={posts} />;
   const [first, ...rest] = posts;
   return (
     <div className="grid gap-5 lg:grid-cols-2 lg:gap-6">
@@ -143,9 +146,9 @@ function PostsLayout({ posts }: { posts: Post[] }) {
 }
 
 /** Home page: latest four posts and a link to the blog. */
-export default function BlogPreview() {
+export default function BlogPreview({ posts }: { posts: Post[] }) {
   const ka = useLang() === "ka";
-  if (!POSTS.length) return null; // no posts yet: the home page leaves the section out
+  if (!posts.length) return null; // no posts yet: the home page leaves the section out
   return (
     <section id="blog" aria-labelledby="blog-title" className="bg-white py-16 md:py-24">
       <div className="mx-auto max-w-[1600px] px-6 md:px-10 lg:px-16">
@@ -158,7 +161,7 @@ export default function BlogPreview() {
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
           </Link>
         </div>
-        <PostsLayout posts={POSTS.slice(0, 4)} />
+        <PostsLayout posts={posts} />
       </div>
     </section>
   );

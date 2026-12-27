@@ -131,11 +131,13 @@ export function Intro({ onDone }: { onDone?: () => void }) {
   const scope = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
   const [waiting, setWaiting] = useState(false);
-  const [hydrated, setHydrated] = useState(false); // until then a CSS fallback fades the logo in (slow JS)
+  const [hydrated, setHydrated] = useState(false); // until then CSS shows only a thin loading bar (slow JS)
 
   useEffect(() => {
     // page reload: the loader is hidden by CSS (.wf-reload); reveal the page straight away
     if (document.documentElement.classList.contains("wf-reload")) { markIntroDone(); onDone?.(); return; }
+    // JS arrived after the CSS failsafe (globals.css, 6 s) already opened the page: don't cover it again
+    if (getComputedStyle(scope.current!).opacity !== "1") { scope.current!.style.visibility = "hidden"; markIntroDone(); onDone?.(); return; }
     let alive = true;
     const root = scope.current!;
     const $ = (sel: string) => Array.from(root.querySelectorAll<SVGElement>(sel));
@@ -146,8 +148,6 @@ export function Intro({ onDone }: { onDone?: () => void }) {
     const MAX_WAIT = 6000;
     const ready = Promise.race([preloadCritical((p) => alive && setProgress(p)), new Promise<void>((r) => setTimeout(r, MAX_WAIT))]);
     const reveal = () => { html.style.overflow = prevOverflow; markIntroDone(); };
-    // JS arrived late (slow network): the CSS fallback already showed the logo, so don't rewrite it
-    const late = performance.now() > 1100;
     setHydrated(true);
     let write: Timeline | null = null, exit: Timeline | null = null, startTimer = 0;
 
@@ -162,9 +162,8 @@ export function Intro({ onDone }: { onDone?: () => void }) {
       return () => { alive = false; exit?.revert(); html.style.overflow = prevOverflow; };
     }
 
-    // 1) write the logo (≈1.9 s) — skipped when the static fallback is already showing it
-    if (late) utils.set($(".wf-mark-body, .wf-mark-dot, .wf-letter"), { opacity: 1 });
-    else {
+    // 1) write the logo (≈1.9 s): always, however late JS arrives, so phones and computers get the same intro
+    {
       utils.set($(".wf-mark-body"), { opacity: 1 }); // hidden by the pen masks until written
       const pens = svg.createDrawable($(".wf-pen"));
       utils.set(pens, { draw: "0 0" });
@@ -247,7 +246,7 @@ export function Intro({ onDone }: { onDone?: () => void }) {
         <svg viewBox={`${VIEW_X} ${VIEW_Y} 192 ${VIEW_H}`} className="wf-intro-mark h-28 w-auto overflow-visible md:h-36">
           {/* the server can't know about reduced motion, so the markup never branches on it */}
           <>
-            {/* pens start fully drawn (so the CSS fallback shows the whole W); JS rewinds and writes them */}
+            {/* pens start fully drawn (reduced motion shows the whole W); JS rewinds and writes them */}
             <defs>
               {STROKES.map(({ clip, a, b }, i) => (
                 <g key={i}>

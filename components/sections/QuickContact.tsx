@@ -7,24 +7,24 @@ import { useReducedMotion } from "motion/react";
 import { animate, createTimeline, stagger, utils, type Timeline } from "animejs";
 import { useIntroDone } from "@/lib/intro";
 import { WMark, chamfer } from "@/components/brand/design-system";
-import { EMAIL } from "@/lib/contact";
+import { FORM_ERRORS, sendForm } from "@/lib/forms";
 import { useLang } from "@/lib/i18n-client";
+import FormConsent from "./FormConsent";
 
 const T = {
   en: { title: "Talk to WEFORWARD", team: "Sales team", typing: "Typing", hi: "Hi! Leave your name and number and tell us what you need to ship. Our team will get back to you.",
-    thanks: "Thanks", call: "We’ll call you back at", name: "Name", namePh: "Your name", phone: "Phone number", phoneTitle: "Digits and spaces, optionally starting with +",
-    message: "Message", messagePh: "What are you shipping, from where to where?", sending: "Sending…", send: "Send", goes: "Goes straight to", close: "Close quick contact", open: "Contact us" },
+    thanks: "Thanks", call: "We’ll call you back at", name: "Name", namePh: "Your name", phone: "Phone number", phoneTitle: "Digits, spaces, dashes and brackets, optionally starting with +",
+    message: "Message", messagePh: "What are you shipping, from where to where?", sending: "Sending…", send: "Send", close: "Close quick contact", open: "Contact us" },
   ka: { title: "მოგვწერეთ", team: "გაყიდვების გუნდი", typing: "წერს", hi: "გამარჯობა! დაგვიტოვეთ სახელი და ნომერი და გვითხარით, რისი გადაზიდვა გჭირდებათ. ჩვენი გუნდი დაგიკავშირდებათ.",
-    thanks: "გმადლობთ", call: "დაგირეკავთ ნომერზე", name: "სახელი", namePh: "თქვენი სახელი", phone: "ტელეფონის ნომერი", phoneTitle: "ციფრები და გამოტოვებები, სურვილისამებრ + ნიშნით დასაწყისში",
-    message: "შეტყობინება", messagePh: "რას გზავნით, საიდან სად?", sending: "იგზავნება…", send: "გაგზავნა", goes: "პირდაპირ იგზავნება:", close: "სწრაფი კონტაქტის დახურვა", open: "დაგვიკავშირდით" },
+    thanks: "გმადლობთ", call: "დაგირეკავთ ნომერზე", name: "სახელი", namePh: "თქვენი სახელი", phone: "ტელეფონის ნომერი", phoneTitle: "ციფრები, გამოტოვებები, დეფისები და ფრჩხილები, სურვილისამებრ + ნიშნით დასაწყისში",
+    message: "შეტყობინება", messagePh: "რას გზავნით, საიდან სად?", sending: "იგზავნება…", send: "გაგზავნა", close: "სწრაფი კონტაქტის დახურვა", open: "დაგვიკავშირდით" },
 };
 
 /* Quick contact: a brand button pinned bottom-right on every page that grows into a small chat-style form
    (name, phone, message). Opening (Anime.js): the panel is revealed out of the button's corner with an
    expanding clip, the button's speech bubble spins out into a close mark, then a "typing" beat, the
    team's greeting and the fields arrive in turn. Closing reverses it, faster.
-   Requests go to EMAIL (lib/contact). TODO: wire `send()` to an email route once the provider is set up —
-   until then the form only shows its sent state, like the main contact form. */
+   Messages are stored and emailed by app/api/forms. */
 
 const NAVY = "#04042b";
 // Brandbook-style solid icon: speech bubble with two text lines cut out
@@ -38,13 +38,14 @@ type Sent = { name: string; phone: string } | null;
 
 export default function QuickContact() {
   const pathname = usePathname();
-  const t = T[useLang()];
+  const lang = useLang(), t = T[lang];
   const reduce = !!useReducedMotion();
   const introDone = useIntroDone();
   const [ready, setReady] = useState(false); // shown once the home loader has finished (or right away elsewhere)
   const [open, setOpen] = useState(false);
   const [greeted, setGreeted] = useState(false);
   const [sending, setSending] = useState(false);
+  const [failed, setFailed] = useState("");
   const [sent, setSent] = useState<Sent>(null);
   const panel = useRef<HTMLDivElement>(null);
   const launcher = useRef<HTMLButtonElement>(null);
@@ -114,18 +115,20 @@ export default function QuickContact() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const send = (e: React.FormEvent<HTMLFormElement>) => {
+  const send = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
-    setSending(true);
-    // preview only: no request leaves the page yet (see TODO above)
-    window.setTimeout(() => { setSending(false); setSent({ name: String(f.get("name") || "").trim(), phone: String(f.get("phone") || "").trim() }); }, 700);
+    setSending(true); setFailed("");
+    const r = await sendForm("chat", lang, f);
+    setSending(false);
+    if (r === "ok") setSent({ name: String(f.get("name") || "").trim(), phone: String(f.get("phone") || "").trim() });
+    else setFailed(FORM_ERRORS[lang][r]);
   };
 
   const FIELD = "w-full bg-[#f6f5fc] px-3.5 text-[14px] text-[#04042b] outline-none ring-1 ring-inset ring-[#e9e7f7] transition-[box-shadow,background-color] duration-150 placeholder:text-[#8a89a3] focus:bg-white focus:ring-2 focus:ring-brand-500";
   const LABEL = "mb-1.5 block text-[12px] font-medium text-[#4b4b66]";
 
-  if (stripLang(pathname) === "/soon") return null; // the form has no backend yet; the holding page leaves it out
+  if (stripLang(pathname) === "/soon") return null; // the holding page leaves it out
   return (
     <>
       {/* panel: sits just above the launcher; hidden (and clipped down to the button's corner) while closed */}
@@ -160,18 +163,18 @@ export default function QuickContact() {
                 </div>
               </div>
             ) : (
-              <form onSubmit={send} className="mt-5 space-y-3.5">
+              <form onSubmit={send} className="relative mt-5 space-y-3.5">
                 <div data-qc-item>
                   <label htmlFor="qc-name" className={LABEL}>{t.name}</label>
                   <input ref={firstField} id="qc-name" name="name" required autoComplete="name" placeholder={t.namePh} className={`${FIELD} h-11`} />
                 </div>
                 <div data-qc-item>
                   <label htmlFor="qc-phone" className={LABEL}>{t.phone}</label>
-                  <input id="qc-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" pattern="\+?[0-9 ]{6,}" title={t.phoneTitle} placeholder="+995 5XX XX XX XX" className={`${FIELD} h-11`} />
+                  <input id="qc-phone" name="phone" type="tel" required autoComplete="tel" inputMode="tel" pattern="\+?[0-9 \(\)\.\-]{6,}" title={t.phoneTitle} placeholder="+995 5XX XX XX XX" className={`${FIELD} h-11`} />
                 </div>
                 <div data-qc-item>
                   <label htmlFor="qc-message" className={LABEL}>{t.message}</label>
-                  <textarea id="qc-message" name="message" required rows={3} placeholder={t.messagePh} className={`${FIELD} resize-none py-2.5 leading-6`} />
+                  <textarea id="qc-message" name="message" required maxLength={5000} rows={3} placeholder={t.messagePh} className={`${FIELD} resize-none py-2.5 leading-6`} />
                 </div>
                 <div data-qc-item>
                   <button type="submit" disabled={sending}
@@ -180,7 +183,8 @@ export default function QuickContact() {
                     {sending ? t.sending : t.send}
                     <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M3 20.5 21 12 3 3.5V10l12 2-12 2v6.5Z" /></svg>
                   </button>
-                  <p className="mt-2 text-center text-[11px] text-[#8a89a3]">{t.goes} {EMAIL}</p>
+                  <p role="alert" className="mt-2 text-[13px] text-[#c4262e] empty:hidden">{failed}</p>
+                  {open && <FormConsent kind="chat" className="mt-2" />}
                 </div>
               </form>
             )}

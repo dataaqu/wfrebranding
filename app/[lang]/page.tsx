@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
-import { alternates } from "@/lib/i18n";
+import { unstable_rethrow } from "next/navigation";
+import { POSTS_ON_HOME } from "@/lib/blog";
+import { alternates, type Lang } from "@/lib/i18n";
+import { listPosts } from "@/lib/server/posts";
 import { BrandFonts, Intro } from "@/components/brand/design-system";
 import Hero from "@/components/sections/Hero";
 import Facts from "@/components/sections/Facts";
@@ -19,7 +22,10 @@ export async function generateMetadata({ params }: { params: Promise<{ lang: str
     : { alternates: alternates("/", lang) };
 }
 
-export default function Page() {
+export default async function Page({ params }: { params: Promise<{ lang: Lang }> }) {
+  const { lang } = await params;
+  // the blog never takes the home page down with it: without the database the section is simply left out
+  const posts = await listPosts(lang, POSTS_ON_HOME).catch((e) => { unstable_rethrow(e); console.error("home posts", e); return []; });
   return <main id="main" className="font-sans antialiased" style={{ background: "#ffffff", color: "#04042b" }}>
     <BrandFonts /><Intro />
     <Hero />
@@ -28,7 +34,7 @@ export default function Page() {
     <Network />
     <Services />
     <Routes />
-    <BlogPreview />
+    <BlogPreview posts={posts} />
     <Footer />
   </main>;
 }

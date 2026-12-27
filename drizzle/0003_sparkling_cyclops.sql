@@ -1,0 +1,1 @@
+ALTER TABLE "submission" ADD COLUMN "sending_until" timestamp with time zone;

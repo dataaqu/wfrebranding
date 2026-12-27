@@ -11,3 +11,7 @@ assets-src/videos/services/*
 !assets-src/videos/services/README.md
 .vercel
 .env*
+
+# playwright
+test-results/
+playwright-report/

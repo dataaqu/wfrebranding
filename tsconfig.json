@@ -33,6 +33,7 @@
     "app/**/*.ts",
     "app/**/*.tsx",
     "components/**/*.tsx",
+    "components/**/*.ts",
     "data/**/*.ts",
     "lib/**/*.ts",
     ".next/types/**/*.ts",

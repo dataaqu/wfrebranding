@@ -1,27 +1,33 @@
 import type { Metadata } from "next";
-import { alternates } from "@/lib/i18n";
+import { alternates, localize, type Lang } from "@/lib/i18n";
 import SubPage from "@/components/sections/SubPage";
 import PageIntro from "@/components/sections/PageIntro";
 import { Pagination, PostsGrid } from "@/components/sections/BlogPosts";
-import { POSTS, POSTS_PER_PAGE } from "@/lib/blog";
+import { POSTS_PER_PAGE } from "@/lib/blog";
+import { countPosts, listPosts } from "@/lib/server/posts";
 import EmptyState from "@/components/sections/EmptyState";
 
-export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
+type Props = { params: Promise<{ lang: Lang }>; searchParams: Promise<{ [key: string]: string | string[] | undefined }> };
+async function paging({ params, searchParams }: Props) {
   const { lang } = await params;
+  const pages = Math.max(1, Math.ceil(await countPosts(lang) / POSTS_PER_PAGE));
+  const raw = Number((await searchParams).page);
+  return { lang, pages, page: Number.isInteger(raw) ? Math.min(Math.max(raw, 1), pages) : 1 };
+}
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const { lang, page } = await paging(props);
   return {
     title: lang === "ka" ? "ბლოგი - WEFORWARD" : "Blog - WEFORWARD",
-    alternates: alternates("/blog", lang),
+    alternates: page === 1 ? alternates("/blog", lang) : { canonical: localize(`/blog?page=${page}`, lang) },
     description: lang === "ka" ? "სიახლეები, გზამკვლევები და განახლებები WEFORWARD-ის გუნდისგან." : "News, guides and updates from the WEFORWARD team.",
   };
 }
 
-// Posts from lib/blog.ts, nine per page; ?page=n picks the page (out-of-range values clamp). No posts yet: an empty-state panel.
-export default async function BlogPage({ params, searchParams }: { params: Promise<{ lang: string }>; searchParams: Promise<{ [key: string]: string | string[] | undefined }> }) {
-  const ka = (await params).lang === "ka";
-  const pages = Math.max(1, Math.ceil(POSTS.length / POSTS_PER_PAGE));
-  const raw = Number((await searchParams).page);
-  const page = Number.isInteger(raw) ? Math.min(Math.max(raw, 1), pages) : 1;
-  const posts = POSTS.slice((page - 1) * POSTS_PER_PAGE, page * POSTS_PER_PAGE);
+// Published posts, nine per page; ?page=n picks the page (out-of-range values clamp). No posts yet: an empty-state panel.
+export default async function BlogPage(props: Props) {
+  const { lang, page, pages } = await paging(props), ka = lang === "ka";
+  const posts = await listPosts(lang, POSTS_PER_PAGE, (page - 1) * POSTS_PER_PAGE);
   return (
     <SubPage>
       <PageIntro title={ka ? "ბლოგი" : "Blog"} text={ka ? "ლოგისტიკური სიახლეები, პრაქტიკული გზამკვლევები და განახლებები WEFORWARD-ის გუნდისგან. გაეცანით გადაზიდვის ვარიანტებს, საბაჟოსთვის მომზადებას და დეტალებს, რომლებიც შემდეგი გადაზიდვის დაგეგმვაში დაგეხმარებათ." : "Logistics news, practical shipping guides and updates from the WEFORWARD team. Explore freight options, customs preparation and the details that can help you plan your next shipment."} />
