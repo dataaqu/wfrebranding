@@ -7,23 +7,23 @@ import { useLang } from "@/lib/i18n-client";
 
 /* /about, first section: the founders. Navy panel, copy on the left, two portraits side by side at the same height on the right.
    Scroll-in: a brand-lime panel rises over each empty frame, then lifts off upward and uncovers the photo,
-   which settles from a zoom; role, name and bio follow one after another. The second portrait trails the first.
+   which settles from a zoom; role and name follow one after another. The second portrait trails the first.
    Hover (pointer devices): the photo eases in and a white button with the LinkedIn logo rises from the bottom-left corner;
    on touch screens the button is always shown, and keyboard focus shows it too. Reduced motion: no reveal.
-   Bios, photos and LinkedIn URLs are PLACEHOLDERS until the real ones arrive. */
+   Photos and LinkedIn URLs are PLACEHOLDERS until the real ones arrive. */
 
 const EASE_OUT = [0.16, 1, 0.3, 1] as const;
 const EASE_IN_OUT = [0.65, 0, 0.35, 1] as const;
 const FOUNDERS = [
   // TODO: real LinkedIn profile URLs; the second portrait reuses the first placeholder photo until the real one arrives
-  { name: "Kakhaber Kochiashvili", role: "Co-founder", src: "/assets/founder-1.webp", linkedin: "https://www.linkedin.com/", bio: "A few lines about their background in freight forwarding and the part of the business they lead today." },
-  { name: "Temo Maisuradze", role: "Co-founder", src: "/assets/founder-1.webp", linkedin: "https://www.linkedin.com/", bio: "A few lines about their background in freight forwarding and the part of the business they lead today." },
+  { name: "Kakhaber Kochiashvili", role: "Co-founder", src: "/assets/founder-1.webp", linkedin: "https://www.linkedin.com/" },
+  { name: "Temo Maisuradze", role: "Co-founder", src: "/assets/founder-1.webp", linkedin: "https://www.linkedin.com/" },
 ];
 
-// Georgian name, role and (placeholder) bio, in the same order as FOUNDERS
+// Georgian name and role, in the same order as FOUNDERS
 const FOUNDERS_KA = [
-  { name: "კახაბერ კოჩიაშვილი", role: "თანადამფუძნებელი / დირექტორი", bio: "რამდენიმე წინადადება მის გამოცდილებაზე ტვირთების გადაზიდვაში და კომპანიაში დღევანდელ როლზე." },
-  { name: "თემო მაისურაძე", role: "თანადამფუძნებელი / დირექტორი", bio: "რამდენიმე წინადადება მის გამოცდილებაზე ტვირთების გადაზიდვაში და კომპანიაში დღევანდელ როლზე." },
+  { name: "კახაბერ ყოჩიაშვილი", role: "თანადამფუძნებელი / დირექტორი" },
+  { name: "თემო მაისურაძე", role: "თანადამფუძნებელი / დირექტორი" },
 ];
 const T = {
   en: { title: "The people who started WEFORWARD", text: "WEFORWARD began with a shared vision to build a company where trust, personal responsibility and long-term partnerships are at the heart of every business relationship. Our main goal is to help companies to focus on their businesses. We’ll handle the rest.", onLinkedIn: "on LinkedIn" },
@@ -76,7 +76,6 @@ function Portrait({ f, index, onLinkedIn }: { f: (typeof FOUNDERS)[number]; inde
       <figcaption className="mt-5">
         <motion.p variants={line(0)} className="wf-sub flex items-center gap-2 text-[11px] font-bold text-volt-500"><span aria-hidden="true" className="h-1.5 w-1.5 bg-volt-500" />{f.role}</motion.p>
         <motion.p variants={line(1)} className="mt-2 text-xl font-medium tracking-tight text-white md:text-2xl">{f.name}</motion.p>
-        <motion.p variants={line(2)} className="mt-2 max-w-sm text-[14px] leading-6 text-white/60">{f.bio}</motion.p>
       </figcaption>
     </motion.figure>
   );
