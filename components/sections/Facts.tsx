@@ -8,11 +8,11 @@ import { useLang, useT } from "@/lib/i18n-client";
 
 const NAVY = "#04042b";
 const T = {
-  en: { title: "The team behind your cargo", alt: "The WEFORWARD team standing together in an office corridor", paragraphs: [
+  en: { title: "The team behind your cargo", alt: "The WEFORWARD team", paragraphs: [
   "Every shipment has its own route, requirements and deadlines. Our sales and logistics managers, customs brokers and operations specialists coordinate the details from planning through delivery, so you have one team to contact and a clearer view of what happens next.",
   "We work across air, sea, rail and road, connecting international routes with local expertise in Georgia. From a single shipment to regular supply chain needs, we help keep your cargo moving and your business informed at every step.",
   ] },
-  ka: { title: "შენი ტვირთის მხარდამჭერი გუნდი", alt: "WEFORWARD-ის გუნდი ოფისის დერეფანში", paragraphs: [
+  ka: { title: "შენი ტვირთის მხარდამჭერი გუნდი", alt: "WEFORWARD-ის გუნდი", paragraphs: [
     "ყველა გადაზიდვას აქვს თავისი მარშრუტი, მოთხოვნები და ვადები. ჩვენი გაყიდვებისა და ლოგისტიკის მენეჯერები კოორდინაციას უწევენ თითოეულ გადაზიდვას საწყისი დაგეგმვიდან მიწოდებამდე. მთელი პროცესის განმავლობაში შენ გეყოლება ერთი საკონტაქტო პირი, რომელიც შეგიქმნის მკაფიო წარმოდგენას შემდგომი ნაბიჯების შესახებ.",
     "საერთაშორისო გადაზიდვების დაგეგმვის მრავალწლიანი გამოცდილების შედეგად, ჩვენ ვმუშაობთ საჰაერო, საზღვაო, სარკინიგზო და სახმელეთო გადაზიდვებზე. ერთჯერადი გადაზიდვიდან - რეგულარულ მიწოდებამდე, ჩვენ ვზრუნავთ, რომ შენი ტვირთი შეუფერხებლად გადაადგილდებოდეს, შენ კი პროცესის ყველა ეტაპზე იყო ინფორმირებული.",
   ] },
@@ -31,17 +31,17 @@ export default function Facts({ paragraphs }: { paragraphs?: string[] }) {
           ))}
         </Reveal>
         <Reveal id="about-photo" delay={0.1}>
-          {/* team photo, WebP in two sizes; shown at its own 16:9 so nobody at the edges is cropped */}
+          {/* team photo, WebP in two sizes; shown at its own shape so nobody at the edges is cropped */}
           <img
-            src="/assets/about-team-1600.webp"
-            srcSet="/assets/about-team-800.webp 800w, /assets/about-team-1600.webp 1600w"
+            src="/assets/team-1335.webp"
+            srcSet="/assets/team-800.webp 800w, /assets/team-1335.webp 1335w"
             sizes="(min-width: 768px) 50vw, 100vw"
             alt={t.alt}
-            width={1600}
-            height={897}
+            width={1335}
+            height={862}
             loading="lazy"
             decoding="async"
-            className="aspect-[1600/897] w-full object-cover"
+            className="aspect-[1335/862] w-full object-cover"
             style={chamfer(40, "tr")}
           />
         </Reveal>
